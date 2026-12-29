@@ -18,7 +18,7 @@
 <body><div class="box">
 <h1 id="title">🌑 Inscrição — Equipe Eclipse</h1>
 <a class="appbtn" href="https://github.com/eueumoreira/equipe-eclipse/releases/download/latest/EquipeEclipse.exe">💻 Baixar o programa pra PC</a>
-<p class="hint">Preencha seus dados e marque os dias/horários (blocos de 2h, horário de Brasília) em que você faz live. A agenda da semana é gerada automaticamente todo domingo às 18h.</p>
+<p class="hint">Preencha seus dados e marque os dias/horários (blocos de 2h, horário de Brasília) em que você faz live. O rodízio cobre <b>24 horas, incluindo a madrugada</b> (00h, 02h, 04h e 06h). A agenda da semana é gerada automaticamente todo domingo às 18h.</p>
 <label>Seu nome / nick *</label><input id="nome" placeholder="ex.: moreiragamerr">
 <label>Plataforma *</label>
 <select id="plataforma"><option value="kick">Kick</option><option value="twitch">Twitch</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option></select>
@@ -28,15 +28,15 @@
 <p class="hint">Onde achar: YouTube Studio → Configurações → Canal → Configurações avançadas → ID do canal. Sem ele, o app mostra um botão que abre sua live no YouTube.</p></div>
 <label>Contato (opcional — WhatsApp/Discord)</label><input id="contato" placeholder="pra avisos de troca de horário">
 <label>Dias e horários que você faz live *</label>
-<div id="grid"></div>
-<button id="btnGen">Gerar minha inscrição</button>
-<div id="out" style="display:none">
-  <p><b>Quase lá!</b> Envie de um destes jeitos:</p>
-  <p>1) <a id="issueLink" target="_blank" rel="noopener" href="#">Abrir inscrição no GitHub</a> (precisa estar logado no GitHub; é só clicar em “Submit new issue”)</p>
-  <p>2) Ou copie o texto abaixo e mande pro organizador:</p>
+<div id="grid" style="overflow-x:auto"></div>
+<button id="btnGen">✅ Enviar minha inscrição</button>
+<p id="status" style="display:none;font-weight:700"></p>
+<details id="fallback" style="margin-top:14px">
+  <summary class="hint" style="cursor:pointer">Problemas ao enviar? Copie o texto da inscrição</summary>
   <pre id="jsonOut"></pre>
   <button class="alt" id="btnCopy">Copiar texto</button>
-</div>
+  <p class="hint">Cole esse texto e mande pro organizador. <a id="issueLink" target="_blank" rel="noopener" href="#">Ou abra a inscrição no GitHub</a> (só se você tiver conta lá).</p>
+</details>
 <a class="appbtn" href="https://github.com/eueumoreira/equipe-eclipse/releases/download/latest/EquipeEclipse.exe">💻 Baixar o programa pra PC</a>
 <p class="hint">O app de lurk roda no programa pra PC: baixe o <b>EquipeEclipse.exe</b>, clique duas vezes e pronto — sem instalar nada. Se o Windows avisar, clique em “Mais informações → Executar assim mesmo”.</p>
 </div>
@@ -51,7 +51,7 @@ async function init(){
 }
 const $=s=>document.querySelector(s);
 $("#plataforma").onchange=e=>{$("#ytBox").style.display=e.target.value==="youtube"?"block":"none"};
-$("#btnGen").onclick=()=>{
+$("#btnGen").onclick=async()=>{
   const nome=$("#nome").value.trim(), plataforma=$("#plataforma").value;
   let canal=$("#canal").value.trim().replace(/^@/,"");
   const m=canal.match(/(?:kick\.com|twitch\.tv|youtube\.com\/@|tiktok\.com\/@)\/?@?([\w.-]+)/); if(m)canal=m[1];
@@ -62,9 +62,33 @@ $("#btnGen").onclick=()=>{
   if(plataforma==="youtube"&&$("#channelId").value.trim())membro.channelId=$("#channelId").value.trim();
   if($("#contato").value.trim())membro.contato=$("#contato").value.trim();
   const json=JSON.stringify(membro,null,2);
-  $("#jsonOut").textContent=json; $("#out").style.display="block";
+  $("#jsonOut").textContent=json;
   const body="Inscrição na Equipe Eclipse:\n\n```json\n"+json+"\n```\n";
   $("#issueLink").href=`https://github.com/${CFG.githubRepo}/issues/new?title=${encodeURIComponent("[Inscrição] "+nome+" ("+plataforma+")")}&body=${encodeURIComponent(body)}&labels=inscricao`;
+  const status=$("#status"), btn=$("#btnGen");
+  const endpoint=(CFG.formSubmitEndpoint||"").trim();
+  if(!endpoint){
+    status.style.display="block"; status.style.color="#f5c86b";
+    status.textContent="O envio direto ainda está sendo ativado pelo organizador. Abra “Problemas ao enviar?” aqui embaixo, copie o texto e mande pra ele — leva 10 segundos. 🙏";
+    $("#fallback").open=true; return;
+  }
+  btn.disabled=true; btn.textContent="Enviando…";
+  const horarios=Object.entries(disp).map(([d,hs])=>d+": "+hs.map(h=>String(h).padStart(2,"0")+"h").join(", ")).join(" | ");
+  try{
+    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({_subject:"[Equipe Eclipse] Nova inscrição: "+nome+" ("+plataforma+")",_template:"table",_captcha:"false",_honey:"",
+        nome,plataforma,canal,channelId:membro.channelId||"",contato:membro.contato||"",horarios,inscricao_json:json})});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok||data.success===false)throw new Error(data.message||("HTTP "+r.status));
+    status.style.display="block"; status.style.color="#7ee787";
+    status.textContent="✅ Inscrição enviada, "+nome+"! O organizador vai conferir e te colocar no rodízio. Agora é só baixar o programa pra PC aqui embaixo. 🌑";
+    btn.textContent="✅ Inscrição enviada";
+  }catch(e){
+    btn.disabled=false; btn.textContent="✅ Enviar minha inscrição";
+    status.style.display="block"; status.style.color="#ff9d9d";
+    status.textContent="Não consegui enviar agora. Abra “Problemas ao enviar?” aqui embaixo, copie o texto e mande pro organizador. 🙏";
+    $("#fallback").open=true;
+  }
 };
 $("#btnCopy").onclick=async()=>{await navigator.clipboard.writeText($("#jsonOut").textContent);$("#btnCopy").textContent="Copiado ✓"};
 init();

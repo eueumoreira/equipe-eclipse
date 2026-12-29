@@ -1,1 +1,22 @@
-{"appName": "Equipe Eclipse", "githubRepo": "eueumoreira/equipe-eclipse", "owner": "moreiragamerr", "slotDurationHours": 2, "slotHours": [8, 10, 12, 14, 16, 18, 20, 22], "timezone": "America/Sao_Paulo"}
+{
+  "appName": "Equipe Eclipse",
+  "githubRepo": "eueumoreira/equipe-eclipse",
+  "owner": "moreiragamerr",
+  "slotDurationHours": 2,
+  "slotHours": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22
+  ],
+  "timezone": "America/Sao_Paulo",
+  "formSubmitEndpoint": ""
+}

@@ -106,7 +106,7 @@ function agendaRows(screenIdx){
 function render(){
   const d=nowBRT(),slot=slotOf(d);
   $("#clock").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
-  const next=CFG.slotHours.find(h=>h>d.getHours());
+  const next=CFG.slotHours.find(h=>h>d.getHours())??CFG.slotHours[0]; // rodízio 24h: depois das 22h, próxima troca é 00h
   $("#screens").innerHTML=[0,1].map(i=>{
     const e=entryFor(i);
     return `<section class="screen ${i?"s2":""}"><h2>TELA ${i+1}${e?" — "+e.plataforma.toUpperCase()+" · "+e.nome:""}</h2>
