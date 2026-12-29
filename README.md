@@ -23,7 +23,7 @@ lives da **Kick, Twitch, YouTube e TikTok** conforme a agenda da semana.
 A pessoa preenche o formulário no site e clica em **“Enviar minha
 inscrição”** — pronto, sem ver código e sem precisar de conta no
 GitHub. A inscrição chega no **e-mail do organizador** (serviço
-gratuito FormSubmit), que confere e adiciona o membro em
+gratuito Web3Forms, até 250 inscrições/mês no plano grátis), que confere e adiciona o membro em
 `dados/membros.json` (o e-mail traz o bloco `inscricao_json` pronto —
 é só colar na lista, ou mandar pro Bambu adicionar). No domingo às
 18h a agenda nova já inclui quem entrou.
@@ -35,19 +35,20 @@ dentro, como reserva).
 
 ### Ativação do envio direto (uma vez só, pelo organizador)
 
-1. Em `docs/config.json`, preencher `formSubmitEndpoint` com
-   `https://formsubmit.co/ajax/SEU-EMAIL` (o e-mail onde as
-   inscrições devem chegar) e publicar.
-2. Abrir o formulário publicado e enviar uma inscrição de teste.
-3. Abrir esse e-mail e clicar no link de ativação do FormSubmit
-   (checar o spam se não aparecer). Antes da ativação as inscrições
-   ficam retidas; depois, chegam na hora.
-4. O FormSubmit manda uma **chave aleatória** no e-mail de ativação.
-   Trocar o e-mail no `formSubmitEndpoint` por essa chave
-   (`https://formsubmit.co/ajax/CHAVE`) e publicar de novo — assim
-   o e-mail do organizador não fica exposto no site/repo público.
+O envio usa o **Web3Forms** (grátis, sem conta pra quem se inscreve).
+Pra ativar, o organizador só precisa da **chave de acesso** dele:
 
-Enquanto o endpoint estiver vazio, o formulário avisa que o envio
+1. Abrir **web3forms.com**, clicar em **“Create Access Key”** (criar
+   chave de acesso) e digitar o e-mail onde as inscrições devem chegar.
+2. A chave chega nesse e-mail (checar o spam). É um código tipo
+   `a1b2c3d4-e5f6-...` — ela é **pública por design** (é só um apelido
+   do e-mail: quem tiver a chave só consegue *enviar* inscrições pra
+   esse e-mail, não lê nada), então pode mandar pro Bambu sem medo.
+3. Colar a chave em `web3FormsAccessKey` no `docs/config.json` e
+   publicar. Pronto: o botão “Enviar minha inscrição” passa a mandar
+   direto pro e-mail, sem código aparecendo pra pessoa.
+
+Enquanto a chave estiver vazia, o formulário avisa que o envio
 direto está sendo ativado e mostra o texto pra copiar.
 
 ## Agenda automática de domingo
