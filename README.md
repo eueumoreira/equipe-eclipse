@@ -97,3 +97,19 @@ parâmetro oficial pra forçar 160p); o app mantém só 2 telas pequenas e
 
 APK Android pode ser gerado depois no mesmo padrão do app Loja do
 Fortnite (WebView + GitHub Actions), se quiser.
+
+## Programa pra PC (Windows)
+
+Além do site, tem o **EquipeEclipse.exe**: um programinha leve que abre o
+app numa janela própria (1280×800), sem precisar abrir o navegador e sem
+instalar nada.
+
+- **Baixar:** https://github.com/eueumoreira/equipe-eclipse/releases/download/latest/EquipeEclipse.exe
+- Ele sempre mostra o app atualizado do site (agenda nova entra sozinha).
+- Requer Windows 10/11 (usa o WebView2 que já vem no Windows).
+- **Aviso do Windows:** como o programa é gratuito e **sem assinatura
+  paga**, o SmartScreen pode mostrar uma tela azul ao abrir. Clique em
+  **“Mais informações” → “Executar assim mesmo”**.
+- Código em `desktop/` (Tauri); o GitHub Actions
+  (`.github/workflows/build-exe.yml`) compila e publica o `.exe` na
+  Release `latest` a cada mudança no `desktop/`.
