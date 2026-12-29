@@ -66,8 +66,8 @@ $("#btnGen").onclick=async()=>{
   const body="Inscrição na Equipe Eclipse:\n\n```json\n"+json+"\n```\n";
   $("#issueLink").href=`https://github.com/${CFG.githubRepo}/issues/new?title=${encodeURIComponent("[Inscrição] "+nome+" ("+plataforma+")")}&body=${encodeURIComponent(body)}&labels=inscricao`;
   const status=$("#status"), btn=$("#btnGen");
-  const endpoint=(CFG.formSubmitEndpoint||"").trim();
-  if(!endpoint){
+  const accessKey=(CFG.web3FormsAccessKey||"").trim();
+  if(!accessKey){
     status.style.display="block"; status.style.color="#f5c86b";
     status.textContent="O envio direto ainda está sendo ativado pelo organizador. Abra “Problemas ao enviar?” aqui embaixo, copie o texto e mande pra ele — leva 10 segundos. 🙏";
     $("#fallback").open=true; return;
@@ -75,11 +75,11 @@ $("#btnGen").onclick=async()=>{
   btn.disabled=true; btn.textContent="Enviando…";
   const horarios=Object.entries(disp).map(([d,hs])=>d+": "+hs.map(h=>String(h).padStart(2,"0")+"h").join(", ")).join(" | ");
   try{
-    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({_subject:"[Equipe Eclipse] Nova inscrição: "+nome+" ("+plataforma+")",_template:"table",_captcha:"false",_honey:"",
+    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({access_key:accessKey,subject:"[Equipe Eclipse] Nova inscrição: "+nome+" ("+plataforma+")",from_name:"Equipe Eclipse — formulário de inscrição",botcheck:false,
         nome,plataforma,canal,channelId:membro.channelId||"",contato:membro.contato||"",horarios,inscricao_json:json})});
     const data=await r.json().catch(()=>({}));
-    if(!r.ok||data.success===false)throw new Error(data.message||("HTTP "+r.status));
+    if(!r.ok||data.success!==true)throw new Error(data.message||("HTTP "+r.status));
     status.style.display="block"; status.style.color="#7ee787";
     status.textContent="✅ Inscrição enviada, "+nome+"! O organizador vai conferir e te colocar no rodízio. Agora é só baixar o programa pra PC aqui embaixo. 🌑";
     btn.textContent="✅ Inscrição enviada";
