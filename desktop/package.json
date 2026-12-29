@@ -1,1 +1,1 @@
-{"description":"Programa pra PC (Windows) da Equipe Eclipse: abre o app de lurk numa janela própria.","devDependencies":{"@tauri-apps/cli":"^2"},"name":"equipe-eclipse-desktop","private":true,"scripts":{"tauri":"tauri"},"version":"1.0.0"}
+{"description":"Programa pra PC (Windows) da Equipe Eclipse: abre o app de lurk numa janela própria.","devDependencies":{"@tauri-apps/cli":"^2"},"name":"equipe-eclipse-desktop","private":true,"scripts":{"tauri":"tauri"},"version":"1.0.2"}
