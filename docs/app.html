@@ -47,14 +47,16 @@
     <div class="plat"><span class="sw" style="background:#53fc18"></span>Kick</div>
     <div class="plat"><span class="sw" style="background:#9146ff"></span>Twitch</div>
     <div class="plat"><span class="sw" style="background:#ff0000"></span>YouTube</div>
-    <div class="plat"><span class="sw" style="background:#fff"></span>TikTok (abre no app)</div>
-    <p style="font-size:12px;color:#94a3b8">Áudio desligado e players pequenos pra não pesar. A troca de live é automática no horário da agenda.</p>
+    <div class="plat"><span class="sw" style="background:#fff"></span>TikTok (abre sozinho na vez dele)</div>
+    <p style="font-size:12px;color:#94a3b8">Áudio desligado e players pequenos pra não pesar. A troca de live é automática no horário da agenda — a live do TikTok abre sozinha numa janela nova quando chega a vez dela, sem precisar clicar.</p>
   </aside>
   <main id="screens"></main>
 </div>
 <div id="ended"><h2>Sessão encerrada</h2><p>As lives foram paradas.</p><button onclick="location.reload()">Voltar a pontuar</button></div>
 <script>
 let CFG=null, AGENDA=null, audioOn=false, hideAgenda=false, demo=false, currentKey="";
+const openedTikTok=new Set(); // 1 abertura automática por dia+horário+tela+canal
+const blockedTikTok={}; // tela -> chave do slot em que o navegador bloqueou o popup
 const $=s=>document.querySelector(s);
 const DAYS=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];
 function nowBRT(){return new Date(new Date().toLocaleString("en-US",{timeZone:CFG?CFG.timezone:"America/Sao_Paulo"}))}
@@ -79,18 +81,39 @@ function embedUrl(e){
 function openUrl(e){
   const canal=(e.canal||"").replace(/^@/,"");
   if(e.url)return e.url;
-  if(e.plataforma==="tiktok")return `https://www.tiktok.com/@${canal}/live`;
-  if(e.plataforma==="youtube")return `https://www.youtube.com/@${canal}/live`;
+  if(e.plataforma==="tiktok")return `https://www.tiktok.com/@${encodeURIComponent(canal)}/live`;
+  if(e.plataforma==="youtube")return `https://www.youtube.com/@${encodeURIComponent(canal)}/live`;
   if(e.plataforma==="twitch")return `https://www.twitch.tv/${canal}`;
   if(e.plataforma==="kick")return `https://kick.com/${canal}`;
   return "#";
 }
-function playerHtml(e){
+function tiktokKey(e,screenIdx){
+  const d=nowBRT(),slot=slotOf(d);
+  return todayKey(d)+"|"+slot+"|"+screenIdx+"|"+(e.canal||"").replace(/^@/,"").toLowerCase();
+}
+function autoOpenTikTok(e,screenIdx){
+  // Abre a live do TikTok sozinha quando o slot entra (início do bloco,
+  // troca de agenda ou app aberto já no horário). Uma vez por slot/canal:
+  // as releituras de 30s não reabrem. No modo exemplo não abre nada.
+  if(demo||!e||e.plataforma!=="tiktok")return;
+  const key=tiktokKey(e,screenIdx);
+  if(openedTikTok.has(key))return;
+  openedTikTok.add(key);
+  let w=null;
+  try{w=window.open(openUrl(e),"_blank")}catch(err){w=null}
+  if(w){try{w.opener=null}catch(err){} delete blockedTikTok[screenIdx];}
+  else blockedTikTok[screenIdx]=key; // popup bloqueado: botão de reserva + aviso
+}
+function playerHtml(e,screenIdx){
   if(!e)return `<div><div style="font-size:40px">💤</div><p>Vaga aberta neste horário.</p></div>`;
   const src=embedUrl(e);
   if(src)return `<iframe src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   const label=e.plataforma==="tiktok"?"Abrir live no TikTok":"Abrir live no YouTube";
-  return `<div><div style="font-size:40px">🔴</div><p><b>${e.nome}</b> — ${e.plataforma}<br><span style="color:#94a3b8">${e.plataforma==="tiktok"?"O TikTok não deixa embutir o player aqui.":"Sem ID do canal (UC...) pra embutir."}</span></p><a class="openbtn" target="_blank" rel="noopener" href="${openUrl(e)}">${label}</a></div>`;
+  const blocked=e.plataforma==="tiktok"&&blockedTikTok[screenIdx]===tiktokKey(e,screenIdx);
+  const note=e.plataforma==="tiktok"
+    ?(blocked?"O navegador bloqueou a abertura automática. Clique no botão abaixo (ou permita popups deste site).":"O TikTok não deixa embutir o player aqui, então a live abre sozinha numa janela nova.")
+    :"Sem ID do canal (UC...) pra embutir.";
+  return `<div><div style="font-size:40px">🔴</div><p><b>${e.nome}</b> — ${e.plataforma}<br><span style="color:#94a3b8">${note}</span></p><a class="openbtn" target="_blank" rel="noopener" href="${openUrl(e)}">${label}</a></div>`;
 }
 function agendaRows(screenIdx){
   const d=nowBRT(),slot=slotOf(d);
@@ -107,10 +130,11 @@ function render(){
   const d=nowBRT(),slot=slotOf(d);
   $("#clock").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
   const next=CFG.slotHours.find(h=>h>d.getHours())??CFG.slotHours[0]; // rodízio 24h: depois das 22h, próxima troca é 00h
+  [0,1].forEach(i=>autoOpenTikTok(entryFor(i),i));
   $("#screens").innerHTML=[0,1].map(i=>{
     const e=entryFor(i);
     return `<section class="screen ${i?"s2":""}"><h2>TELA ${i+1}${e?" — "+e.plataforma.toUpperCase()+" · "+e.nome:""}</h2>
-      <div class="player">${playerHtml(e)}</div>
+      <div class="player">${playerHtml(e,i)}</div>
       <div class="meta">${slot===null?"Fora do horário de rodízio agora.":"Horário atual: "+String(slot).padStart(2,"0")+":00"}${next?" · próxima troca às "+String(next).padStart(2,"0")+":00":""} · ${audioOn?"com áudio":"sem áudio"}</div>
       ${hideAgenda?"":`<table><tr><th>Horário</th><th>Plataforma</th><th>Canal</th><th>Status</th></tr>${agendaRows(i)}</table>`}
     </section>`;
