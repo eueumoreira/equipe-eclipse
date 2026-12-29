@@ -1,0 +1,27 @@
+name: Processar inscrição aprovada
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  processar:
+    # Só roda quando o organizador coloca a etiqueta "aprovado" numa inscrição
+    if: github.event.label.name == 'aprovado' && contains(github.event.issue.title, '[Inscrição]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Registrar membro em dados/membros.json
+        run: python3 scripts/processar_inscricao.py
+      - name: Publicar e fechar a issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dados/membros.json
+          git diff --cached --quiet || git commit -m "Novo membro da Equipe Eclipse"
+          git push
+          gh issue comment ${{ github.event.issue.number }} --body "✅ Inscrição aprovada e registrada! Você entra na agenda gerada no próximo domingo às 18h."
+          gh issue close ${{ github.event.issue.number }}
