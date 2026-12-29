@@ -11,8 +11,8 @@ lives da **Kick, Twitch, YouTube e TikTok** conforme a agenda da semana.
 
 | Peça | Onde | O que faz |
 |---|---|---|
-| App | `docs/index.html` | 2 telas, opções Atualizar / Áudio / Ocultar agendas / Encerrar, agenda do dia embaixo de cada tela |
-| Formulário | `docs/formulario.html` | Membro preenche nome, plataforma, canal e dias/horários (blocos de 2h) |
+| Site (só formulário) | `docs/index.html` | Página inicial: formulário de inscrição + botão pra baixar o programa pra PC |
+| App (só no PC) | `docs/app.html` | 2 telas, opções Atualizar / Áudio / Ocultar agendas / Encerrar, agenda do dia embaixo de cada tela — aberto pelo programa pra PC, não é a página inicial do site |
 | Membros | `dados/membros.json` | Quem participa e a disponibilidade de cada um |
 | Agenda | `docs/agenda.json` | Semana atual: 2 canais por horário, um por tela |
 | Automação | `.github/workflows/agenda-semanal.yml` | **Todo domingo às 18h** (21h UTC) gera a agenda da semana seguinte |
@@ -91,21 +91,23 @@ parâmetro oficial pra forçar 160p); o app mantém só 2 telas pequenas e
    `equipe-eclipse`) e subir estes arquivos na branch `main`.
 2. **Settings → Pages → Build and deployment → Source: Deploy from a
    branch → `main` / `docs`** → Save.
-3. O app fica em `https://eueumoreira.github.io/equipe-eclipse/`
-   e o formulário em `.../formulario.html`.
+3. O site fica em `https://eueumoreira.github.io/equipe-eclipse/`
+   mostrando **só o formulário** (com botão pra baixar o programa pra
+   PC). O app de 2 telas fica em `.../app.html`, aberto pelo
+   programa pra PC. O link antigo `.../formulario.html` redireciona
+   pra página inicial.
 4. Criar as etiquetas `inscricao` e `aprovado` em **Issues → Labels**.
 
-APK Android pode ser gerado depois no mesmo padrão do app Loja do
-Fortnite (WebView + GitHub Actions), se quiser.
 
 ## Programa pra PC (Windows)
 
-Além do site, tem o **EquipeEclipse.exe**: um programinha leve que abre o
-app numa janela própria (1280×800), sem precisar abrir o navegador e sem
+O app de lurk roda **só no PC**, pelo **EquipeEclipse.exe**: um programinha
+leve que abre o app numa janela própria (1280×800), sem precisar abrir o navegador e sem
 instalar nada.
 
 - **Baixar:** https://github.com/eueumoreira/equipe-eclipse/releases/download/latest/EquipeEclipse.exe
-- Ele sempre mostra o app atualizado do site (agenda nova entra sozinha).
+- Ele abre o app de `https://eueumoreira.github.io/equipe-eclipse/app.html`
+  sempre atualizado (agenda nova entra sozinha, sem baixar versão nova).
 - Requer Windows 10/11 (usa o WebView2 que já vem no Windows).
 - **Aviso do Windows:** como o programa é gratuito e **sem assinatura
   paga**, o SmartScreen pode mostrar uma tela azul ao abrir. Clique em
