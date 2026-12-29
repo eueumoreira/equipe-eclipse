@@ -146,3 +146,28 @@ instalar nada.
 - Código em `desktop/` (Tauri); o GitHub Actions
   (`.github/workflows/build-exe.yml`) compila e publica o `.exe` na
   Release `latest` a cada mudança no `desktop/`.
+- **Aviso de atualização:** o programa abre o app com a própria versão
+  na URL (`app.html?v=1.0.2`) e o app compara com o `appVersion`
+  publicado em `docs/config.json` — ao abrir e a cada 15 minutos. Se a
+  publicada for maior, aparece uma faixa dourada no topo do app
+  (“🔄 Nova versão disponível”) com botão **“Baixar e atualizar”**, que
+  baixa o `EquipeEclipse.exe` novo da Release `latest` (o clique abre
+  em janela nova do programa; `github.com` é liberado no
+  `on_new_window` do `main.rs` junto com TikTok/YouTube). Tem também um
+  “Depois” que adia o aviso daquela versão na sessão. No navegador
+  comum (sem `?v=` na URL) nenhum aviso aparece. Programa antigo, de
+  antes desse aviso existir (sem `?v=`), não é avisado: precisa baixar
+  a versão com aviso uma vez na mão; daí pra frente é notificado.
+
+### Lançar uma atualização do programa
+
+1. Subir o número da versão em **todos** estes lugares, pro mesmo
+   valor: `desktop/src-tauri/tauri.conf.json`,
+   `desktop/src-tauri/Cargo.toml`, `desktop/package.json`, o `?v=` da
+   URL em `desktop/src-tauri/src/main.rs` e em `desktop/web/index.html`.
+2. Publicar o `desktop/` (push) e **esperar** o workflow
+   `build-exe.yml` terminar e o `.exe` novo aparecer na Release
+   `latest`.
+3. Só então subir o `appVersion` em `docs/config.json` pro mesmo
+   número e publicar o `docs/`. (Se inverter a ordem, o app avisa da
+   versão nova mas o botão ainda baixa o `.exe` antigo.)
