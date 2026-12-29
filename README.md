@@ -18,27 +18,45 @@ lives da **Kick, Twitch, YouTube e TikTok** conforme a agenda da semana.
 | Automação | `.github/workflows/agenda-semanal.yml` | **Todo domingo às 18h** (21h UTC) gera a agenda da semana seguinte |
 | Inscrições | `.github/workflows/inscricao.yml` | Registra inscrição aprovada em `dados/membros.json` |
 
-## Formulário de inscrição (sem servidor, sem Google)
+## Formulário de inscrição (um clique, sem código)
 
-O formulário gera a inscrição de dois jeitos, e o membro escolhe:
+A pessoa preenche o formulário no site e clica em **“Enviar minha
+inscrição”** — pronto, sem ver código e sem precisar de conta no
+GitHub. A inscrição chega no **e-mail do organizador** (serviço
+gratuito FormSubmit), que confere e adiciona o membro em
+`dados/membros.json` (o e-mail traz o bloco `inscricao_json` pronto —
+é só colar na lista, ou mandar pro Bambu adicionar). No domingo às
+18h a agenda nova já inclui quem entrou.
 
-1. **Pelo GitHub:** botão abre uma issue já preenchida no repositório
-   (precisa estar logado no GitHub). O organizador confere e coloca a
-   etiqueta **`aprovado`** — aí o sistema registra o membro sozinho,
-   comenta na issue e fecha.
-2. **Pelo texto:** copiar o texto gerado e mandar pro organizador
-   (WhatsApp/Discord), que adiciona em `dados/membros.json` — ou pede
-   pro Bambu adicionar.
+Se o envio direto falhar, o formulário mostra um link discreto
+“Problemas ao enviar?” com o texto da inscrição pra copiar e mandar
+pro organizador (o caminho antigo por issue do GitHub continua lá
+dentro, como reserva).
 
-> Por que etiqueta de aprovação? Pra ninguém entrar no rodízio sem o
-> organizador conferir. Se quiser liberar geral, é só trocar a condição
-> do workflow `inscricao.yml` pra etiqueta `inscricao`.
+### Ativação do envio direto (uma vez só, pelo organizador)
+
+1. Em `docs/config.json`, preencher `formSubmitEndpoint` com
+   `https://formsubmit.co/ajax/SEU-EMAIL` (o e-mail onde as
+   inscrições devem chegar) e publicar.
+2. Abrir o formulário publicado e enviar uma inscrição de teste.
+3. Abrir esse e-mail e clicar no link de ativação do FormSubmit
+   (checar o spam se não aparecer). Antes da ativação as inscrições
+   ficam retidas; depois, chegam na hora.
+4. O FormSubmit manda uma **chave aleatória** no e-mail de ativação.
+   Trocar o e-mail no `formSubmitEndpoint` por essa chave
+   (`https://formsubmit.co/ajax/CHAVE`) e publicar de novo — assim
+   o e-mail do organizador não fica exposto no site/repo público.
+
+Enquanto o endpoint estiver vazio, o formulário avisa que o envio
+direto está sendo ativado e mostra o texto pra copiar.
 
 ## Agenda automática de domingo
 
 Todo **domingo às 18h de Brasília**, o GitHub Actions roda
 `scripts/gerar_agenda.py`: pega a disponibilidade de `dados/membros.json`
-e monta a semana seguinte (segunda a domingo, blocos de 2h das 8h às 22h),
+e monta a semana seguinte (segunda a domingo, **24 horas incluindo a
+madrugada**: 12 blocos de 2h por dia, começando em 00h, 02h, 04h, 06h,
+08h, ..., 22h),
 com **2 canais por horário e nunca a mesma pessoa nas duas telas**.
 Quem pegou menos horários na semana tem prioridade (rodízio justo).
 Horário sem ninguém fica como **vaga aberta** no app.
