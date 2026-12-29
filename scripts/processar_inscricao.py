@@ -7,6 +7,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLATFORMS = {"kick", "twitch", "youtube", "tiktok"}
+DAYS = {"segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo"}
+# Rodízio 24 horas, incluindo madrugada: blocos de 2h começando em
+# 00, 02, 04, 06, 08, ..., 22 (mesma grade de docs/config.json).
+SLOT_HOURS = set(range(0, 24, 2))
 
 
 def main():
@@ -21,6 +25,19 @@ def main():
             sys.exit(f"Campo obrigatório faltando: {field}")
     if novo["plataforma"] not in PLATFORMS:
         sys.exit(f"Plataforma inválida: {novo['plataforma']}")
+    disp = novo["disponibilidade"]
+    if not isinstance(disp, dict) or not disp:
+        sys.exit("Disponibilidade inválida.")
+    limpa = {}
+    for dia, horas in disp.items():
+        if dia not in DAYS or not isinstance(horas, list):
+            sys.exit(f"Dia inválido na disponibilidade: {dia}")
+        validas = sorted({int(h) for h in horas if str(h).isdigit() and int(h) in SLOT_HOURS})
+        if validas:
+            limpa[dia] = validas
+    if not limpa:
+        sys.exit("Nenhum horário válido (blocos de 2h, 00h às 22h, incluindo madrugada).")
+    novo["disponibilidade"] = limpa
     path = ROOT / "dados/membros.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     membros = data.get("membros", [])

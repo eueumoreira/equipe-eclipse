@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Gera docs/agenda.json da semana seguinte a partir de dados/membros.json.
 
-Regras: 2 canais por horário (um por tela), nunca a mesma pessoa nas duas
+Regras: rodízio 24 horas, incluindo madrugada (12 blocos de 2h por dia,
+começando em 00, 02, 04, ..., 22 — grade em docs/config.json).
+2 canais por horário (um por tela), nunca a mesma pessoa nas duas
 telas, rodízio justo (quem pegou menos horários na semana entra primeiro).
 Horários vazios ficam como vaga aberta (null).
 """
