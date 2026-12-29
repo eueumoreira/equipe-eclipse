@@ -25,6 +25,10 @@
   table{width:100%;border-collapse:collapse;font-size:12px} th,td{padding:5px 7px;border-top:1px solid #35205e;text-align:left}
   tr.now{background:#3d2a08;outline:1px solid #f5b942} tr.done{opacity:.45}
   .p-kick{color:#53fc18}.p-twitch{color:#a970ff}.p-youtube{color:#ff4e45}.p-tiktok{color:#fff}
+  #updateBar{display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px 16px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;font-weight:700;font-size:15px;text-align:center}
+  #updateBar a{background:#1a0f00;color:#f5c86b;padding:8px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+  #updateBar a:hover{background:#3b1d5e;color:#fff}
+  #updateBar button{background:transparent;border:0;color:#1a0f00;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
   #ended{display:none;text-align:center;padding:60px 20px} #ended button{padding:12px 24px;border:0;border-radius:10px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;color:#fff;font-size:16px;cursor:pointer}
   @media(max-width:900px){.layout{flex-direction:column}aside{width:100%;flex:none}main{grid-template-columns:1fr;width:100%}}
 </style>
@@ -35,6 +39,11 @@
   <span class="badge">SÓ 2 TELAS = LEVE</span>
   <span class="status"><span class="dot">●</span> <span id="statusTxt">Pontuando</span> — <span id="owner"></span> · <span id="clock"></span> BRT</span>
 </header>
+<div id="updateBar" role="alert">
+  <span id="updateTxt">🔄 Nova versão disponível</span>
+  <a id="updateBtn" target="_blank" rel="noopener" href="https://github.com/eueumoreira/equipe-eclipse/releases/download/latest/EquipeEclipse.exe">Baixar e atualizar</a>
+  <button id="updateLater" type="button">Depois</button>
+</div>
 <div class="layout" id="layout">
   <aside>
     <h2>OPÇÕES</h2>
@@ -59,6 +68,31 @@ const openedTikTok=new Set(); // 1 abertura automática por dia+horário+tela+ca
 const blockedTikTok={}; // tela -> chave do slot em que o navegador bloqueou o popup
 const $=s=>document.querySelector(s);
 const DAYS=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];
+// Versão do programa pra PC, injetada na URL pelo .exe (?v=1.0.2).
+// No navegador comum não vem versão: aí não mostra aviso nenhum.
+const embeddedVersion=new URLSearchParams(location.search).get("v");
+let dismissedUpdate=""; // versão que a pessoa adiou com "Depois" nesta sessão
+let lastPublishedVersion=""; // última versão publicada vista (abertura ou conferência periódica)
+function validVersion(v){return typeof v==="string"&&/^\d+(\.\d+)*$/.test(v.trim())}
+function compareVersions(a,b){ // >0 se a é mais nova que b
+  const pa=a.trim().split(".").map(Number),pb=b.trim().split(".").map(Number);
+  for(let i=0;i<Math.max(pa.length,pb.length);i++){const d=(pa[i]||0)-(pb[i]||0);if(d)return d}
+  return 0;
+}
+function checkUpdate(publishedVersion){
+  const bar=$("#updateBar");
+  if(!validVersion(embeddedVersion)||!validVersion(publishedVersion)){bar.style.display="none";return}
+  const published=publishedVersion.trim();
+  lastPublishedVersion=published;
+  if(compareVersions(published,embeddedVersion)>0&&published!==dismissedUpdate){
+    $("#updateTxt").textContent=`🔄 Nova versão disponível (${published}) — você está na ${embeddedVersion.trim()}. Clique pra atualizar:`;
+    bar.style.display="flex";
+  }else bar.style.display="none";
+}
+async function refreshUpdateCheck(){ // relê só a versão publicada, sem mexer no resto do CFG
+  if(!validVersion(embeddedVersion))return;
+  try{const cfg=await (await fetch("config.json?v="+Date.now())).json();checkUpdate(cfg.appVersion)}catch(e){}
+}
 function nowBRT(){return new Date(new Date().toLocaleString("en-US",{timeZone:CFG?CFG.timezone:"America/Sao_Paulo"}))}
 function slotOf(d){const h=d.getHours();const hs=CFG.slotHours;for(let i=hs.length-1;i>=0;i--){if(h>=hs[i]&&h<hs[i]+CFG.slotDurationHours)return hs[i]}return null}
 function todayKey(d){return d.toISOString().slice(0,10)}
@@ -144,10 +178,14 @@ function render(){
 async function load(){
   CFG=await (await fetch("config.json?v="+Date.now())).json();
   document.title=CFG.appName; $("#appName").textContent="🌑 "+CFG.appName.toUpperCase(); $("#owner").textContent=CFG.owner;
+  checkUpdate(CFG.appVersion);
   if(!demo)AGENDA=await (await fetch("agenda.json?v="+Date.now())).json();
   render();
 }
 $("#btnUpdate").onclick=load;
+$("#updateLater").onclick=()=>{ // adia só esta versão; se sair outra mais nova, avisa de novo
+  dismissedUpdate=lastPublishedVersion;$("#updateBar").style.display="none";
+};
 $("#btnAudio").onclick=e=>{audioOn=!audioOn;e.target.textContent=audioOn?"🔊 Áudio: ON":"🔇 Áudio: OFF";render()};
 $("#btnAgenda").onclick=e=>{hideAgenda=!hideAgenda;e.target.textContent="👁 Ocultar agendas: "+(hideAgenda?"ON":"OFF");render()};
 $("#btnEnd").onclick=()=>{$("#layout").style.display="none";$("#ended").style.display="block";$("#statusTxt").textContent="Encerrado"};
@@ -168,6 +206,7 @@ setInterval(async()=>{ // troca automática de horário + pega edições manuais
   $("#clock").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
   if(key!==currentKey)render();
 },30000);
+setInterval(refreshUpdateCheck,15*60*1000); // confere versão nova a cada 15 min, sem precisar reabrir
 </script>
 </body>
 </html>
