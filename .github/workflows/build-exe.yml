@@ -1,0 +1,63 @@
+name: Build EXE (Windows)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/build-exe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache do Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Instalar dependências do Tauri CLI
+        working-directory: desktop
+        run: npm install
+
+      - name: Gerar ícone eclipse
+        shell: bash
+        run: |
+          pip install --quiet pillow
+          python desktop/gerar-icone.py
+          cd desktop && npx tauri icon icone.png
+
+      - name: Compilar o programa
+        working-directory: desktop
+        run: npx tauri build --no-bundle
+
+      - name: Preparar EquipeEclipse.exe
+        shell: pwsh
+        run: |
+          Copy-Item desktop/src-tauri/target/release/equipe-eclipse.exe EquipeEclipse.exe
+          Get-Item EquipeEclipse.exe | Select-Object Name, Length
+
+      - name: Publicar na Release latest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "Equipe Eclipse — programa pra PC mais recente"
+          body: |
+            Baixe o **EquipeEclipse.exe** e clique duas vezes — abre o app de lurk numa janela própria, sem instalar nada.
+
+            Se o Windows mostrar o aviso azul do SmartScreen, clique em **Mais informações → Executar assim mesmo** (o programa é gratuito e sem assinatura paga, por isso o aviso).
+          files: EquipeEclipse.exe
