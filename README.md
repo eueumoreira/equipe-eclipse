@@ -97,8 +97,15 @@ Exemplo de um horário:
   canal** (começa com UC), que o formulário pede. Sem o ID, aparece um
   botão que abre a live no YouTube. A live precisa ser pública e com
   “permitir incorporação” ligado no YouTube Studio.
-- **TikTok:** não permite embutir o player — o app mostra um botão
-  **“Abrir live no TikTok”**.
+- **TikTok:** não permite embutir o player — quando chega a vez de um
+  canal do TikTok no rodízio, o app **abre a live sozinho numa janela
+  nova** (`tiktok.com/@canal/live`), uma vez por horário/canal, sem
+  precisar clicar (quem deixa o app ligado e sai não perde a vez). O
+  botão **“Abrir live no TikTok”** continua na tela como reserva: se o
+  navegador bloquear o popup, aparece um aviso discreto pedindo pra
+  clicar no botão ou permitir popups do site. No programa pra PC a
+  abertura automática funciona sem bloqueio: a live abre numa janela
+  nova do próprio programa.
 
 Qualidade: os players embutidos controlam a própria qualidade (não há
 parâmetro oficial pra forçar 160p); o app mantém só 2 telas pequenas e
@@ -127,6 +134,11 @@ instalar nada.
 - **Baixar:** https://github.com/eueumoreira/equipe-eclipse/releases/download/latest/EquipeEclipse.exe
 - Ele abre o app de `https://eueumoreira.github.io/equipe-eclipse/app.html`
   sempre atualizado (agenda nova entra sozinha, sem baixar versão nova).
+- Live do TikTok no rodízio abre **sozinha numa janela nova do
+  programa** quando chega a vez dela (o `window.open` do app é tratado
+  no código do programa, em `desktop/src-tauri/src/main.rs` — por
+  padrão o Tauri bloquearia a janela nova). Só endereços do TikTok e
+  do YouTube abrem assim; popup de player embutido continua bloqueado.
 - Requer Windows 10/11 (usa o WebView2 que já vem no Windows).
 - **Aviso do Windows:** como o programa é gratuito e **sem assinatura
   paga**, o SmartScreen pode mostrar uma tela azul ao abrir. Clique em
