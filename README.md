@@ -1,0 +1,99 @@
+# 🌑 Equipe Eclipse
+
+App de lurk da **Equipe Eclipse** (do MoreiraGamerr): **2 telas lado a lado** (leve), com rodízio de
+lives da **Kick, Twitch, YouTube e TikTok** conforme a agenda da semana.
+Áudio desligado, troca automática no horário, status “Pontuando”.
+
+> **Nome do app:** `appName` em `docs/config.json` (Equipe Eclipse).
+> Paleta eclipse: fundo escuro profundo, dourado/âmbar da coroa solar e roxo profundo.
+
+## Como funciona
+
+| Peça | Onde | O que faz |
+|---|---|---|
+| App | `docs/index.html` | 2 telas, opções Atualizar / Áudio / Ocultar agendas / Encerrar, agenda do dia embaixo de cada tela |
+| Formulário | `docs/formulario.html` | Membro preenche nome, plataforma, canal e dias/horários (blocos de 2h) |
+| Membros | `dados/membros.json` | Quem participa e a disponibilidade de cada um |
+| Agenda | `docs/agenda.json` | Semana atual: 2 canais por horário, um por tela |
+| Automação | `.github/workflows/agenda-semanal.yml` | **Todo domingo às 18h** (21h UTC) gera a agenda da semana seguinte |
+| Inscrições | `.github/workflows/inscricao.yml` | Registra inscrição aprovada em `dados/membros.json` |
+
+## Formulário de inscrição (sem servidor, sem Google)
+
+O formulário gera a inscrição de dois jeitos, e o membro escolhe:
+
+1. **Pelo GitHub:** botão abre uma issue já preenchida no repositório
+   (precisa estar logado no GitHub). O organizador confere e coloca a
+   etiqueta **`aprovado`** — aí o sistema registra o membro sozinho,
+   comenta na issue e fecha.
+2. **Pelo texto:** copiar o texto gerado e mandar pro organizador
+   (WhatsApp/Discord), que adiciona em `dados/membros.json` — ou pede
+   pro Bambu adicionar.
+
+> Por que etiqueta de aprovação? Pra ninguém entrar no rodízio sem o
+> organizador conferir. Se quiser liberar geral, é só trocar a condição
+> do workflow `inscricao.yml` pra etiqueta `inscricao`.
+
+## Agenda automática de domingo
+
+Todo **domingo às 18h de Brasília**, o GitHub Actions roda
+`scripts/gerar_agenda.py`: pega a disponibilidade de `dados/membros.json`
+e monta a semana seguinte (segunda a domingo, blocos de 2h das 8h às 22h),
+com **2 canais por horário e nunca a mesma pessoa nas duas telas**.
+Quem pegou menos horários na semana tem prioridade (rodízio justo).
+Horário sem ninguém fica como **vaga aberta** no app.
+
+Também dá pra gerar na mão: aba **Actions → Agenda semanal da Equipe Eclipse →
+Run workflow**.
+
+## Troca manual (alguém não vai fazer live)
+
+Edite **`docs/agenda.json`** direto no GitHub (lápis ✏️ no arquivo):
+troque o nome/canal daquele horário por outra pessoa, ou coloque `null`
+pra deixar vaga aberta. Salve (Commit) e em poucos minutos o app de
+todo mundo mostra a troca — o app relê a agenda a cada 30 segundos.
+
+Exemplo de um horário:
+
+```json
+"2027-01-04": {
+  "20:00": [
+    {"nome": "moreiragamerr", "plataforma": "youtube", "canal": "moreiragamerr", "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"},
+    {"nome": "amigo_kick", "plataforma": "kick", "canal": "amigo_kick"}
+  ]
+}
+```
+
+> A edição manual vale pra semana atual. No domingo às 18h a agenda é
+> gerada de novo a partir dos membros — pra mudança permanente, edite
+> `dados/membros.json`.
+
+## Plataformas: o que abre dentro do app
+
+- **Twitch:** player oficial embutido (`player.twitch.tv`, com o domínio
+  do site no parâmetro `parent`, automático). Áudio desligado.
+- **Kick:** player oficial embutido (`player.kick.com/<canal>`).
+- **YouTube:** player embutido da live do canal
+  (`youtube.com/embed/live_stream?channel=UC...`) — precisa do **ID do
+  canal** (começa com UC), que o formulário pede. Sem o ID, aparece um
+  botão que abre a live no YouTube. A live precisa ser pública e com
+  “permitir incorporação” ligado no YouTube Studio.
+- **TikTok:** não permite embutir o player — o app mostra um botão
+  **“Abrir live no TikTok”**.
+
+Qualidade: os players embutidos controlam a própria qualidade (não há
+parâmetro oficial pra forçar 160p); o app mantém só 2 telas pequenas e
+áudio desligado pra pesar pouco.
+
+## Publicar (uma vez só)
+
+1. Criar o repositório público no GitHub (nome sugerido:
+   `equipe-eclipse`) e subir estes arquivos na branch `main`.
+2. **Settings → Pages → Build and deployment → Source: Deploy from a
+   branch → `main` / `docs`** → Save.
+3. O app fica em `https://eueumoreira.github.io/equipe-eclipse/`
+   e o formulário em `.../formulario.html`.
+4. Criar as etiquetas `inscricao` e `aprovado` em **Issues → Labels**.
+
+APK Android pode ser gerado depois no mesmo padrão do app Loja do
+Fortnite (WebView + GitHub Actions), se quiser.
