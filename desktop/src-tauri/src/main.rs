@@ -16,7 +16,12 @@ fn main() {
                 app,
                 "main",
                 WebviewUrl::External(
-                    "https://eueumoreira.github.io/equipe-eclipse/app.html"
+                    // ?v= é a versão deste programa: o app compara com o
+                    // appVersion publicado em docs/config.json e mostra a
+                    // faixa "Nova versão disponível" quando sai atualização.
+                    // Ao lançar versão nova, subir este número junto com
+                    // tauri.conf.json / Cargo.toml / package.json.
+                    "https://eueumoreira.github.io/equipe-eclipse/app.html?v=1.0.2"
                         .parse()
                         .expect("URL do app inválida"),
                 ),
@@ -29,7 +34,9 @@ fn main() {
             // nova. Aqui a live do TikTok (que o app abre sozinho quando
             // chega a vez no rodízio) e o botão de reserva abrem numa
             // janela nova do próprio programa, sem precisar clicar em nada
-            // no navegador. Só TikTok/YouTube: popup de player embutido
+            // no navegador. TikTok/YouTube pras lives e github.com pro
+            // botão "Baixar e atualizar" da faixa de nova versão (sem isso
+            // o clique seria bloqueado aqui). Popup de player embutido
             // (anúncio etc.) continua bloqueado.
             .on_new_window(move |url, features| {
                 let host = url.host_str().unwrap_or("");
@@ -37,7 +44,8 @@ fn main() {
                     && (host == "tiktok.com"
                         || host.ends_with(".tiktok.com")
                         || host == "youtube.com"
-                        || host.ends_with(".youtube.com"));
+                        || host.ends_with(".youtube.com")
+                        || host == "github.com");
                 if !permitido {
                     return NewWindowResponse::Deny;
                 }
