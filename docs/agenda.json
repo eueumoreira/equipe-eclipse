@@ -1,0 +1,298 @@
+{
+  "semanaDe": "2027-01-04",
+  "geradaAutomaticamente": true,
+  "aviso": "Edite este arquivo no GitHub para trocar alguém de horário nesta semana. Domingo 18h ele é gerado de novo a partir de dados/membros.json.",
+  "days": {
+    "2027-01-04": {
+      "08:00": [
+        null,
+        null
+      ],
+      "10:00": [
+        null,
+        null
+      ],
+      "12:00": [
+        null,
+        null
+      ],
+      "14:00": [
+        null,
+        null
+      ],
+      "16:00": [
+        null,
+        null
+      ],
+      "18:00": [
+        null,
+        null
+      ],
+      "20:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "youtube",
+          "canal": "moreiragamerr",
+          "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"
+        },
+        null
+      ],
+      "22:00": [
+        null,
+        null
+      ]
+    },
+    "2027-01-05": {
+      "08:00": [
+        null,
+        null
+      ],
+      "10:00": [
+        null,
+        null
+      ],
+      "12:00": [
+        null,
+        null
+      ],
+      "14:00": [
+        null,
+        null
+      ],
+      "16:00": [
+        null,
+        null
+      ],
+      "18:00": [
+        null,
+        null
+      ],
+      "20:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "youtube",
+          "canal": "moreiragamerr",
+          "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"
+        },
+        null
+      ],
+      "22:00": [
+        null,
+        null
+      ]
+    },
+    "2027-01-06": {
+      "08:00": [
+        null,
+        null
+      ],
+      "10:00": [
+        null,
+        null
+      ],
+      "12:00": [
+        null,
+        null
+      ],
+      "14:00": [
+        null,
+        null
+      ],
+      "16:00": [
+        null,
+        null
+      ],
+      "18:00": [
+        null,
+        null
+      ],
+      "20:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "youtube",
+          "canal": "moreiragamerr",
+          "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"
+        },
+        null
+      ],
+      "22:00": [
+        null,
+        null
+      ]
+    },
+    "2027-01-07": {
+      "08:00": [
+        null,
+        null
+      ],
+      "10:00": [
+        null,
+        null
+      ],
+      "12:00": [
+        null,
+        null
+      ],
+      "14:00": [
+        null,
+        null
+      ],
+      "16:00": [
+        null,
+        null
+      ],
+      "18:00": [
+        null,
+        null
+      ],
+      "20:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "youtube",
+          "canal": "moreiragamerr",
+          "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"
+        },
+        null
+      ],
+      "22:00": [
+        null,
+        null
+      ]
+    },
+    "2027-01-08": {
+      "08:00": [
+        null,
+        null
+      ],
+      "10:00": [
+        null,
+        null
+      ],
+      "12:00": [
+        null,
+        null
+      ],
+      "14:00": [
+        null,
+        null
+      ],
+      "16:00": [
+        null,
+        null
+      ],
+      "18:00": [
+        null,
+        null
+      ],
+      "20:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "youtube",
+          "canal": "moreiragamerr",
+          "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"
+        },
+        null
+      ],
+      "22:00": [
+        null,
+        null
+      ]
+    },
+    "2027-01-09": {
+      "08:00": [
+        null,
+        null
+      ],
+      "10:00": [
+        null,
+        null
+      ],
+      "12:00": [
+        null,
+        null
+      ],
+      "14:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "youtube",
+          "canal": "moreiragamerr",
+          "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"
+        },
+        null
+      ],
+      "16:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "tiktok",
+          "canal": "moreiragamerr"
+        },
+        null
+      ],
+      "18:00": [
+        null,
+        null
+      ],
+      "20:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "youtube",
+          "canal": "moreiragamerr",
+          "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"
+        },
+        null
+      ],
+      "22:00": [
+        null,
+        null
+      ]
+    },
+    "2027-01-10": {
+      "08:00": [
+        null,
+        null
+      ],
+      "10:00": [
+        null,
+        null
+      ],
+      "12:00": [
+        null,
+        null
+      ],
+      "14:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "youtube",
+          "canal": "moreiragamerr",
+          "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"
+        },
+        null
+      ],
+      "16:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "tiktok",
+          "canal": "moreiragamerr"
+        },
+        null
+      ],
+      "18:00": [
+        null,
+        null
+      ],
+      "20:00": [
+        {
+          "nome": "moreiragamerr",
+          "plataforma": "youtube",
+          "canal": "moreiragamerr",
+          "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg"
+        },
+        null
+      ],
+      "22:00": [
+        null,
+        null
+      ]
+    }
+  }
+}

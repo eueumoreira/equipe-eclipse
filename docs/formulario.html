@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscrição — Equipe Eclipse</title>
+<style>
+ body{margin:0;font-family:system-ui,Arial,sans-serif;background:radial-gradient(900px 500px at 90% -10%,#3b1d5e 0,transparent 55%),#07050f;color:#eee;padding:20px}
+ .box{max-width:860px;margin:auto;background:#120a26;border:1px solid #f5b942;border-radius:14px;padding:22px}
+ label{display:block;margin:14px 0 5px;font-weight:600} input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #4a2a7a;background:#0a0618;color:#fff}
+ table{border-collapse:collapse;width:100%;font-size:13px} th,td{border:1px solid #4a2a7a;padding:6px;text-align:center}
+ button{margin:16px 8px 0 0;padding:12px 18px;border:0;border-radius:10px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;font-weight:700;cursor:pointer}
+ button.alt{background:#2c1a52;color:#fff} pre{background:#0a0618;padding:12px;border-radius:10px;overflow:auto;font-size:12px}
+ .hint{color:#94a3b8;font-size:13px} a{color:#f5c86b} h1{color:#f5c86b}
+</style>
+</head>
+<body><div class="box">
+<h1 id="title">🌑 Inscrição — Equipe Eclipse</h1>
+<p class="hint">Preencha seus dados e marque os dias/horários (blocos de 2h, horário de Brasília) em que você faz live. A agenda da semana é gerada automaticamente todo domingo às 18h.</p>
+<label>Seu nome / nick *</label><input id="nome" placeholder="ex.: moreiragamerr">
+<label>Plataforma *</label>
+<select id="plataforma"><option value="kick">Kick</option><option value="twitch">Twitch</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option></select>
+<label>Nome do canal (sem @) ou link *</label><input id="canal" placeholder="ex.: moreiragamerr">
+<div id="ytBox" style="display:none"><label>ID do canal do YouTube (começa com UC...) — pra live abrir dentro do app</label>
+<input id="channelId" placeholder="UCxxxxxxxxxxxxxxxxxxxxxx">
+<p class="hint">Onde achar: YouTube Studio → Configurações → Canal → Configurações avançadas → ID do canal. Sem ele, o app mostra um botão que abre sua live no YouTube.</p></div>
+<label>Contato (opcional — WhatsApp/Discord)</label><input id="contato" placeholder="pra avisos de troca de horário">
+<label>Dias e horários que você faz live *</label>
+<div id="grid"></div>
+<button id="btnGen">Gerar minha inscrição</button>
+<div id="out" style="display:none">
+  <p><b>Quase lá!</b> Envie de um destes jeitos:</p>
+  <p>1) <a id="issueLink" target="_blank" rel="noopener" href="#">Abrir inscrição no GitHub</a> (precisa estar logado no GitHub; é só clicar em “Submit new issue”)</p>
+  <p>2) Ou copie o texto abaixo e mande pro organizador:</p>
+  <pre id="jsonOut"></pre>
+  <button class="alt" id="btnCopy">Copiar texto</button>
+</div>
+<p class="hint"><a href="index.html">← Voltar pro app</a></p>
+</div>
+<script>
+let CFG=null;
+const DAYS=[["segunda","Seg"],["terca","Ter"],["quarta","Qua"],["quinta","Qui"],["sexta","Sex"],["sabado","Sáb"],["domingo","Dom"]];
+async function init(){
+  CFG=await (await fetch("config.json?v="+Date.now())).json();
+  document.title="Inscrição — "+CFG.appName; $("#title").textContent="🌑 Inscrição — "+CFG.appName;
+  $("#grid").innerHTML="<table><tr><th>Dia</th>"+CFG.slotHours.map(h=>`<th>${String(h).padStart(2,"0")}h</th>`).join("")+"</tr>"+
+    DAYS.map(([d,label])=>`<tr><td>${label}</td>`+CFG.slotHours.map(h=>`<td><input type="checkbox" data-day="${d}" data-hour="${h}"></td>`).join("")+"</tr>").join("")+"</table>";
+}
+const $=s=>document.querySelector(s);
+$("#plataforma").onchange=e=>{$("#ytBox").style.display=e.target.value==="youtube"?"block":"none"};
+$("#btnGen").onclick=()=>{
+  const nome=$("#nome").value.trim(), plataforma=$("#plataforma").value;
+  let canal=$("#canal").value.trim().replace(/^@/,"");
+  const m=canal.match(/(?:kick\.com|twitch\.tv|youtube\.com\/@|tiktok\.com\/@)\/?@?([\w.-]+)/); if(m)canal=m[1];
+  const disp={};
+  document.querySelectorAll("input[type=checkbox]:checked").forEach(c=>{(disp[c.dataset.day]=disp[c.dataset.day]||[]).push(Number(c.dataset.hour))});
+  if(!nome||!canal||!Object.keys(disp).length){alert("Preencha nome, canal e marque pelo menos um horário.");return}
+  const membro={nome,plataforma,canal,disponibilidade:disp};
+  if(plataforma==="youtube"&&$("#channelId").value.trim())membro.channelId=$("#channelId").value.trim();
+  if($("#contato").value.trim())membro.contato=$("#contato").value.trim();
+  const json=JSON.stringify(membro,null,2);
+  $("#jsonOut").textContent=json; $("#out").style.display="block";
+  const body="Inscrição na Equipe Eclipse:\n\n```json\n"+json+"\n```\n";
+  $("#issueLink").href=`https://github.com/${CFG.githubRepo}/issues/new?title=${encodeURIComponent("[Inscrição] "+nome+" ("+plataforma+")")}&body=${encodeURIComponent(body)}&labels=inscricao`;
+};
+$("#btnCopy").onclick=async()=>{await navigator.clipboard.writeText($("#jsonOut").textContent);$("#btnCopy").textContent="Copiado ✓"};
+init();
+</script>
+</body></html>
