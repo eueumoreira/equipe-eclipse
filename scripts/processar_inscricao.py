@@ -6,6 +6,8 @@ import json, os, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from membros_publicos import escrever_membros_publicos
 PLATFORMS = {"kick", "twitch", "youtube", "tiktok"}
 DAYS = {"segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo"}
 # Rodízio 24 horas, incluindo madrugada: blocos de 2h começando em
@@ -42,11 +44,23 @@ def main():
     data = json.loads(path.read_text(encoding="utf-8"))
     membros = data.get("membros", [])
     key = (novo["nome"].lower(), novo["plataforma"], novo["canal"].lower())
+    antigos = [x for x in membros if (x["nome"].lower(), x["plataforma"], x["canal"].lower()) == key]
     membros = [x for x in membros if (x["nome"].lower(), x["plataforma"], x["canal"].lower()) != key]
+    if antigos:
+        # Reinscrição de quem já estava: mantém as marcas de pontuação
+        # (novo/organizador) em vez de resetar a primeira semana.
+        for flag in ("novo", "organizador"):
+            if flag in antigos[0]:
+                novo[flag] = antigos[0][flag]
+    else:
+        # Membro novo: entra na primeira agenda mesmo sem 500 pontos,
+        # pra poder pontuar (a geração de domingo desliga a marca).
+        novo.setdefault("novo", True)
     membros.append(novo)
     membros.sort(key=lambda x: x["nome"].lower())
     data["membros"] = membros
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    escrever_membros_publicos(ROOT, membros)
     print(f"Inscrição registrada: {novo['nome']} ({novo['plataforma']}) — total {len(membros)} membros.")
 
 
