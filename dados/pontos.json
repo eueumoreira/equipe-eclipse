@@ -1,0 +1,4 @@
+{
+  "aviso": "Pontuação semanal registrada pelo organizador a partir dos envios que chegam por e-mail (botão 'Enviar minha pontuação' no app). A semana de pontos vai de domingo 18h a domingo 18h (America/Sao_Paulo); a chave de cada semana é a data do domingo em que ela começa. Se a pessoa enviar mais de uma vez na mesma semana, vale o MAIOR total enviado (não soma os envios). Na geração de domingo 18h, só pega live na semana seguinte quem tiver 500 pontos ou mais na semana que terminou (quem é novo entra na primeira semana; o organizador sempre entra).",
+  "semanas": {}
+}

@@ -1,1 +1,53 @@
-{"aviso":"Membros do rodízio. Inscrições aprovadas entram aqui automaticamente; também dá pra editar na mão. disponibilidade: dia da semana -> horas de início dos blocos de 2h (8,10,12,14,16,18,20,22).","membros":[{"canal":"moreiragamerr","channelId":"UCTFkB4DSsuTTKTpQdIOvwmg","disponibilidade":{"domingo":[14,20],"quarta":[20],"quinta":[20],"sabado":[14,20],"segunda":[20],"sexta":[20],"terca":[20]},"nome":"moreiragamerr","plataforma":"youtube"},{"canal":"moreiragamerr","disponibilidade":{"domingo":[16],"sabado":[16]},"nome":"moreiragamerr","plataforma":"tiktok"}]}
+{
+  "aviso": "Membros do rodízio. Inscrições aprovadas entram aqui automaticamente; também dá pra editar na mão. disponibilidade: dia da semana -> horas de início dos blocos de 2h, 24 horas incluindo madrugada (0,2,4,6,8,10,12,14,16,18,20,22). novo=true: primeira semana, entra na agenda mesmo sem 500 pontos (a geração de domingo desliga a marca depois de usar). organizador=true: sempre entra na agenda. Ao adicionar alguém na mão, coloque novo=true e atualize também docs/membros.json (lista pública que o app lê).",
+  "membros": [
+    {
+      "canal": "moreiragamerr",
+      "channelId": "UCTFkB4DSsuTTKTpQdIOvwmg",
+      "disponibilidade": {
+        "domingo": [
+          14,
+          20
+        ],
+        "quarta": [
+          20
+        ],
+        "quinta": [
+          20
+        ],
+        "sabado": [
+          14,
+          20
+        ],
+        "segunda": [
+          20
+        ],
+        "sexta": [
+          20
+        ],
+        "terca": [
+          20
+        ]
+      },
+      "nome": "moreiragamerr",
+      "novo": false,
+      "organizador": true,
+      "plataforma": "youtube"
+    },
+    {
+      "canal": "moreiragamerr",
+      "disponibilidade": {
+        "domingo": [
+          16
+        ],
+        "sabado": [
+          16
+        ]
+      },
+      "nome": "moreiragamerr",
+      "novo": false,
+      "organizador": true,
+      "plataforma": "tiktok"
+    }
+  ]
+}
