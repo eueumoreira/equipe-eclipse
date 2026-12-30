@@ -1,6 +1,6 @@
 [package]
 name = "equipe-eclipse"
-version = "1.0.2"
+version = "1.0.3"
 description = "Equipe Eclipse — app de lurk pra PC (Windows)"
 edition = "2021"
 
