@@ -20,7 +20,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add dados/membros.json
+          git add dados/membros.json docs/membros.json
           git diff --cached --quiet || git commit -m "Novo membro da Equipe Eclipse"
           git push
           gh issue comment ${{ github.event.issue.number }} --body "✅ Inscrição aprovada e registrada! Você entra na agenda gerada no próximo domingo às 18h."
