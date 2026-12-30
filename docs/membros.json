@@ -1,0 +1,15 @@
+{
+  "aviso": "Lista pública de membros da Equipe Eclipse, gerada a partir de dados/membros.json. O app usa esta lista pra pessoa se identificar e pontuar.",
+  "membros": [
+    {
+      "nome": "moreiragamerr",
+      "plataforma": "tiktok",
+      "canal": "moreiragamerr"
+    },
+    {
+      "nome": "moreiragamerr",
+      "plataforma": "youtube",
+      "canal": "moreiragamerr"
+    }
+  ]
+}

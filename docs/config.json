@@ -1,8 +1,10 @@
 {
   "appName": "Equipe Eclipse",
-  "appVersion": "1.0.2",
+  "appVersion": "1.0.3",
   "githubRepo": "eueumoreira/equipe-eclipse",
   "owner": "moreiragamerr",
+  "pontosMetaSemanal": 500,
+  "pontosPorMinuto": 1,
   "slotDurationHours": 2,
   "slotHours": [
     0,
@@ -19,5 +21,7 @@
     22
   ],
   "timezone": "America/Sao_Paulo",
-  "web3FormsAccessKey": "35d2542e-c2de-4fab-bb78-c748ff1f5869"
+  "web3FormsAccessKey": "35d2542e-c2de-4fab-bb78-c748ff1f5869",
+  "supabaseUrl": "https://wbqtnhrqbiebkadhylii.supabase.co",
+  "supabaseAnonKey": "sb_publishable_FoUimZmnjgq3wEjHY3GfRg_0MU68r-Q"
 }

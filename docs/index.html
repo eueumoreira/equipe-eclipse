@@ -13,13 +13,20 @@
  .hint{color:#94a3b8;font-size:13px} a{color:#f5c86b} h1{color:#f5c86b}
  .appbtn{display:block;text-align:center;margin:16px 0;padding:14px 18px;border-radius:12px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 0 18px rgba(245,185,66,.35)}
  .appbtn:hover{filter:brightness(1.08)}
+ .rule{background:#1d1138;border:1px solid #f5b942;border-radius:12px;padding:14px 16px;margin:16px 0;line-height:1.55}
+ .rule b{color:#f5c86b}
 </style>
 </head>
 <body><div class="box">
 <h1 id="title">🌑 Inscrição — Equipe Eclipse</h1>
 <a class="appbtn" href="https://github.com/eueumoreira/equipe-eclipse/releases/download/latest/EquipeEclipse.exe">💻 Baixar o programa pra PC</a>
 <p class="hint">Preencha seus dados e marque os dias/horários (blocos de 2h, horário de Brasília) em que você faz live. O rodízio cobre <b>24 horas, incluindo a madrugada</b> (00h, 02h, 04h e 06h). A agenda da semana é gerada automaticamente todo domingo às 18h.</p>
-<label>Seu nome / nick *</label><input id="nome" placeholder="ex.: moreiragamerr">
+<div class="rule">🏆 <b>Regra da pontuação:</b> no app, você ganha <b>1 ponto por minuto</b> com o programa aberto apoiando a live de outro membro. Pra <b>pegar live na semana seguinte</b>, precisa atingir a meta de <b>500 pontos na semana</b> (mais ou menos 8h20 de lurk). A semana de pontos vai de domingo 18h a domingo 18h: antes do corte, clique em <b>“Enviar minha pontuação”</b> no app. Quem é <b>novo entra na primeira semana</b> pra conseguir pontuar — da segunda em diante, vale a meta pra todo mundo.</div>
+<label>Nome de usuário (login) *</label><input id="nome" placeholder="ex.: moreiragamerr" autocomplete="username">
+<p class="hint">É o nome que você vai usar pra entrar no aplicativo e que aparece no rodízio. Use só letras, números, ponto, hífen ou underline (3 a 24 caracteres), sem espaços.</p>
+<label>Crie sua senha *</label><input id="senha" type="password" placeholder="mínimo de 8 caracteres" autocomplete="new-password">
+<label>Confirme sua senha *</label><input id="senha2" type="password" placeholder="repita a senha" autocomplete="new-password">
+<p class="hint">Sua senha fica guardada só no serviço de contas (Supabase), de forma protegida — ela <b>não</b> vai pro e-mail do organizador nem fica no site. Não use a mesma senha de outros lugares e guarde bem: sem ela, só o organizador consegue resetar seu acesso.</p>
 <label>Plataforma *</label>
 <select id="plataforma"><option value="kick">Kick</option><option value="twitch">Twitch</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option></select>
 <label>Nome do canal (sem @) ou link *</label><input id="canal" placeholder="ex.: moreiragamerr">
@@ -41,7 +48,37 @@
 <p class="hint">O app de lurk roda no programa pra PC: baixe o <b>EquipeEclipse.exe</b>, clique duas vezes e pronto — sem instalar nada. Se o Windows avisar, clique em “Mais informações → Executar assim mesmo”.</p>
 </div>
 <script>
-let CFG=null;
+let CFG=null, contaCriadaPara=""; // nome cuja conta já foi criada nesta visita (evita recriar se o envio da inscrição falhar)
+// Conta no Supabase Auth: a pessoa usa nome de usuário + senha. Por
+// dentro, o nome é mapeado de forma determinística pra um e-mail
+// sintético (o Supabase exige e-mail) — isso é detalhe interno, a
+// pessoa nunca vê nem usa esse endereço. Consequência: não há
+// recuperação de senha por e-mail; quem esquecer pede reset ao
+// organizador no painel do Supabase. A senha só é enviada ao Supabase
+// Auth, nunca ao Web3Forms/e-mail, ao texto de reserva ou ao repo.
+function normUsuario(v){return String(v||"").trim().toLowerCase()}
+function usuarioValido(u){return /^[a-z0-9._-]{3,24}$/.test(u)}
+function emailSintetico(u){return u+"@membros.equipeeclipse.app"}
+function supabaseConfigurado(){return !!(CFG&&String(CFG.supabaseUrl||"").trim()&&String(CFG.supabaseAnonKey||"").trim())}
+async function criarConta(usuario,senha,nome,plataforma,canal){
+  let r;
+  try{
+    r=await fetch(String(CFG.supabaseUrl).replace(/\/$/,"")+"/auth/v1/signup",{method:"POST",
+      headers:{"apikey":CFG.supabaseAnonKey,"Content-Type":"application/json"},
+      body:JSON.stringify({email:emailSintetico(usuario),password:senha,data:{username:usuario,nome,plataforma,canal}})});
+  }catch(e){throw new Error("rede")}
+  const data=await r.json().catch(()=>({}));
+  const msg=String(data.msg||data.message||data.error_description||"").toLowerCase();
+  // Usuário já existente: erro explícito ou resposta com identities vazio
+  // (o Supabase mascara cadastro repetido assim quando confirmação está ligada).
+  if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0)throw new Error("existe");
+  if(!r.ok){
+    if(msg.includes("already")||msg.includes("registered")||msg.includes("exists"))throw new Error("existe");
+    if(msg.includes("password"))throw new Error("senha");
+    throw new Error("falha");
+  }
+  return data;
+}
 const DAYS=[["segunda","Seg"],["terca","Ter"],["quarta","Qua"],["quinta","Qui"],["sexta","Sex"],["sabado","Sáb"],["domingo","Dom"]];
 async function init(){
   CFG=await (await fetch("config.json?v="+Date.now())).json();
@@ -52,13 +89,19 @@ async function init(){
 const $=s=>document.querySelector(s);
 $("#plataforma").onchange=e=>{$("#ytBox").style.display=e.target.value==="youtube"?"block":"none"};
 $("#btnGen").onclick=async()=>{
-  const nome=$("#nome").value.trim(), plataforma=$("#plataforma").value;
+  const nome=normUsuario($("#nome").value), plataforma=$("#plataforma").value;
+  const senha=$("#senha").value, senha2=$("#senha2").value;
   let canal=$("#canal").value.trim().replace(/^@/,"");
   const m=canal.match(/(?:kick\.com|twitch\.tv|youtube\.com\/@|tiktok\.com\/@)\/?@?([\w.-]+)/); if(m)canal=m[1];
   const disp={};
   document.querySelectorAll("input[type=checkbox]:checked").forEach(c=>{(disp[c.dataset.day]=disp[c.dataset.day]||[]).push(Number(c.dataset.hour))});
-  if(!nome||!canal||!Object.keys(disp).length){alert("Preencha nome, canal e marque pelo menos um horário.");return}
-  const membro={nome,plataforma,canal,disponibilidade:disp};
+  if(!nome||!canal||!Object.keys(disp).length){alert("Preencha nome de usuário, canal e marque pelo menos um horário.");return}
+  if(!usuarioValido(nome)){alert("Nome de usuário inválido: use de 3 a 24 caracteres, só letras, números, ponto, hífen ou underline, sem espaços.");return}
+  if(contaCriadaPara!==nome){
+    if(senha.length<8){alert("Crie uma senha com pelo menos 8 caracteres.");return}
+    if(senha!==senha2){alert("As senhas não conferem. Confira e tente de novo.");return}
+  }
+  const membro={nome,usuario:nome,plataforma,canal,disponibilidade:disp}; // sem senha: ela nunca entra na inscrição
   if(plataforma==="youtube"&&$("#channelId").value.trim())membro.channelId=$("#channelId").value.trim();
   if($("#contato").value.trim())membro.contato=$("#contato").value.trim();
   const json=JSON.stringify(membro,null,2);
@@ -66,6 +109,26 @@ $("#btnGen").onclick=async()=>{
   const body="Inscrição na Equipe Eclipse:\n\n```json\n"+json+"\n```\n";
   $("#issueLink").href=`https://github.com/${CFG.githubRepo}/issues/new?title=${encodeURIComponent("[Inscrição] "+nome+" ("+plataforma+")")}&body=${encodeURIComponent(body)}&labels=inscricao`;
   const status=$("#status"), btn=$("#btnGen");
+  const mostrar=(cor,txt)=>{status.style.display="block";status.style.color=cor;status.textContent=txt};
+  if(!supabaseConfigurado()){
+    mostrar("#f5c86b","A criação de conta ainda está sendo ativada pelo organizador. Tente de novo em breve — sua inscrição só é enviada junto com a conta. 🙏");
+    return;
+  }
+  if(contaCriadaPara!==nome){
+    btn.disabled=true; btn.textContent="Criando sua conta…";
+    try{
+      await criarConta(nome,senha,nome,plataforma,canal);
+      contaCriadaPara=nome;
+      $("#senha").value=""; $("#senha2").value="";
+    }catch(e){
+      btn.disabled=false; btn.textContent="✅ Enviar minha inscrição";
+      if(e.message==="existe")mostrar("#ff9d9d","Esse nome de usuário já tem conta. Se é você, é só entrar no aplicativo com sua senha. Se não é, escolha outro nome.");
+      else if(e.message==="senha")mostrar("#ff9d9d","Senha fraca demais. Use pelo menos 8 caracteres, misturando letras e números.");
+      else if(e.message==="rede")mostrar("#ff9d9d","Sem conexão pra criar sua conta agora. Confira sua internet e tente de novo.");
+      else mostrar("#ff9d9d","Não consegui criar sua conta agora. Tente de novo em alguns minutos.");
+      return;
+    }
+  }
   const accessKey=(CFG.web3FormsAccessKey||"").trim();
   if(!accessKey){
     status.style.display="block"; status.style.color="#f5c86b";
@@ -77,16 +140,16 @@ $("#btnGen").onclick=async()=>{
   try{
     const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
       body:JSON.stringify({access_key:accessKey,subject:"[Equipe Eclipse] Nova inscrição: "+nome+" ("+plataforma+")",from_name:"Equipe Eclipse — formulário de inscrição",botcheck:false,
-        nome,plataforma,canal,channelId:membro.channelId||"",contato:membro.contato||"",horarios,inscricao_json:json})});
+        nome,usuario:nome,plataforma,canal,channelId:membro.channelId||"",contato:membro.contato||"",horarios,inscricao_json:json})});
     const data=await r.json().catch(()=>({}));
     if(!r.ok||data.success!==true)throw new Error(data.message||("HTTP "+r.status));
     status.style.display="block"; status.style.color="#7ee787";
-    status.textContent="✅ Inscrição enviada, "+nome+"! O organizador vai conferir e te colocar no rodízio. Agora é só baixar o programa pra PC aqui embaixo. 🌑";
+    status.textContent="✅ Conta criada e inscrição enviada, "+nome+"! O organizador vai conferir e te colocar no rodízio. Baixe o programa pra PC aqui embaixo e entre com seu nome de usuário e senha. 🌑";
     btn.textContent="✅ Inscrição enviada";
   }catch(e){
     btn.disabled=false; btn.textContent="✅ Enviar minha inscrição";
     status.style.display="block"; status.style.color="#ff9d9d";
-    status.textContent="Não consegui enviar agora. Abra “Problemas ao enviar?” aqui embaixo, copie o texto e mande pro organizador. 🙏";
+    status.textContent="Sua conta foi criada (você já consegue entrar no aplicativo), mas a inscrição não enviou agora. Abra “Problemas ao enviar?” aqui embaixo, copie o texto e mande pro organizador. 🙏";
     $("#fallback").open=true;
   }
 };

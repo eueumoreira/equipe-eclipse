@@ -29,11 +29,85 @@
   #updateBar a{background:#1a0f00;color:#f5c86b;padding:8px 18px;border-radius:10px;text-decoration:none;font-weight:700}
   #updateBar a:hover{background:#3b1d5e;color:#fff}
   #updateBar button{background:transparent;border:0;color:#1a0f00;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px}
+  #pointsBar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin:12px 12px 0;padding:12px 16px;background:#120a26;border:1px solid #f5b942;border-radius:12px}
+  .points-main{flex:1 1 420px;min-width:260px}
+  .points-main label{font-weight:700;color:#f5c86b;font-size:14px}
+  #memberNameDisplay{color:#fff;font-weight:800}
+  #btnLogout{margin-left:10px;padding:7px 14px;border:1px solid #4a2a7a;border-radius:8px;background:#1d1138;color:#eee;cursor:pointer;font-size:13px}
+  #btnLogout:hover{background:#2c1a52}
+  #loginGate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 85% -10%,#3b1d5e 0,transparent 55%),#07050f}
+  .login-box{width:100%;max-width:380px;background:#120a26;border:1px solid #f5b942;border-radius:16px;padding:28px 24px;text-align:center;box-shadow:0 0 30px rgba(245,185,66,.25)}
+  .login-box h2{color:#f5c86b;margin:6px 0 4px;letter-spacing:1px}
+  .login-box label{display:block;text-align:left;margin:16px 0 5px;font-weight:600;font-size:14px}
+  .login-box input{width:100%;padding:12px;border-radius:10px;border:1px solid #4a2a7a;background:#0a0618;color:#fff;font-size:15px}
+  #btnLogin{width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;font-weight:800;font-size:16px;cursor:pointer}
+  #btnLogin:disabled{opacity:.55;cursor:default}
+  #loginError{display:none;color:#ff9d9d;font-weight:700;font-size:14px;margin:14px 0 0}
+  .login-hint{color:#94a3b8;font-size:13px;line-height:1.5}
+  .plat-login{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .plat-login a{display:block;text-align:center;padding:10px 6px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;color:#fff}
+  .plat-login a:hover{filter:brightness(1.15)}
+  .pl-twitch{background:#9146ff}.pl-kick{background:#1d7a0a}.pl-youtube{background:#c00}.pl-tiktok{background:#222;border:1px solid #555}
+  aside .plat-login{grid-template-columns:1fr}
+  #platformGate{position:fixed;inset:0;z-index:49;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 85% -10%,#3b1d5e 0,transparent 55%),#07050f}
+  .plat-row{display:flex;align-items:center;gap:10px;margin:10px 0;text-align:left}
+  .plat-row a{flex:1;text-align:center;padding:12px 6px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;color:#fff}
+  .plat-row label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin:0;white-space:nowrap}
+  .plat-row input[type=checkbox]{width:20px;height:20px;accent-color:#f5b942}
+  #btnRelease{width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;font-weight:800;font-size:16px;cursor:pointer}
+  #btnRelease:disabled{opacity:.45;cursor:default}
+  #pointsValue{font-size:26px;font-weight:800;color:#f5c86b}
+  #pointsMissing{font-size:14px;color:#cbd5e1}
+  .points-track{height:14px;background:#0a0618;border:1px solid #4a2a7a;border-radius:20px;overflow:hidden;margin:8px 0}
+  #pointsFill{height:100%;width:0;background:linear-gradient(90deg,#f5b942,#ff8a3d);border-radius:20px;transition:width .4s}
+  #pointsStatus{font-size:14px;font-weight:600}
+  .points-hint{font-size:12px;color:#94a3b8;margin-top:4px}
+  .points-actions{flex:0 1 320px;min-width:240px}
+  #btnSendPoints{width:100%;padding:12px 18px;border:0;border-radius:10px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;font-weight:800;font-size:15px;cursor:pointer}
+  #btnSendPoints:disabled{opacity:.55;cursor:default}
+  #pointsSendStatus{display:none;font-weight:700;font-size:14px;margin:8px 0 0}
+  .points-actions details{margin-top:10px}
+  .points-actions summary{font-size:12px;color:#94a3b8;cursor:pointer}
+  .points-actions pre{background:#0a0618;padding:10px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap}
+  #btnCopyPoints{padding:8px 14px;border:0;border-radius:8px;background:#2c1a52;color:#fff;cursor:pointer}
   #ended{display:none;text-align:center;padding:60px 20px} #ended button{padding:12px 24px;border:0;border-radius:10px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;color:#fff;font-size:16px;cursor:pointer}
   @media(max-width:900px){.layout{flex-direction:column}aside{width:100%;flex:none}main{grid-template-columns:1fr;width:100%}}
 </style>
 </head>
 <body>
+<div id="loginGate">
+  <div class="login-box">
+    <div style="font-size:44px">🌑</div>
+    <h2>EQUIPE ECLIPSE</h2>
+    <p class="login-hint" id="loginHint">Entre com o nome de usuário e a senha que você criou no formulário de inscrição.</p>
+    <label>Nome de usuário</label>
+    <input id="loginUser" autocomplete="username" placeholder="ex.: moreiragamerr">
+    <label>Senha</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="sua senha">
+    <button id="btnLogin" type="button">Entrar</button>
+    <p id="loginError"></p>
+    <p class="login-hint" style="margin-top:20px">Logue também nas plataformas pra visualização contar na sua conta. Os botões abrem a página oficial de cada uma — a Equipe Eclipse não vê nem guarda sua senha de lá.</p>
+    <div class="plat-login">
+      <a class="pl-twitch" target="_blank" rel="noopener" href="https://www.twitch.tv/login">Entrar na Twitch</a>
+      <a class="pl-kick" target="_blank" rel="noopener" href="https://kick.com/login">Entrar na Kick</a>
+      <a class="pl-youtube" target="_blank" rel="noopener" href="https://accounts.google.com/ServiceLogin?continue=https://www.youtube.com/">Entrar no YouTube</a>
+      <a class="pl-tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/login">Entrar no TikTok</a>
+    </div>
+  </div>
+</div>
+<div id="platformGate">
+  <div class="login-box">
+    <div style="font-size:40px">🌑</div>
+    <h2>ENTRE NAS 4 PLATAFORMAS</h2>
+    <p class="login-hint">Pra liberar as telas e a pontuação, entre na sua conta em cada plataforma e confirme aqui. Logado lá, sua visualização conta na sua conta. O app não confirma sozinho esse login — é você confirmando que já entrou. Sua senha das plataformas fica só nelas.</p>
+    <div class="plat-row"><a class="pl-twitch" target="_blank" rel="noopener" href="https://www.twitch.tv/login" onclick="platformClicked('twitch')">Entrar na Twitch</a><label><input type="checkbox" id="platCheck-twitch" disabled onchange="platformChecked('twitch',this.checked)"> Já entrei</label></div>
+    <div class="plat-row"><a class="pl-kick" target="_blank" rel="noopener" href="https://kick.com/login" onclick="platformClicked('kick')">Entrar na Kick</a><label><input type="checkbox" id="platCheck-kick" disabled onchange="platformChecked('kick',this.checked)"> Já entrei</label></div>
+    <div class="plat-row"><a class="pl-youtube" target="_blank" rel="noopener" href="https://accounts.google.com/ServiceLogin?continue=https://www.youtube.com/" onclick="platformClicked('youtube')">Entrar no YouTube</a><label><input type="checkbox" id="platCheck-youtube" disabled onchange="platformChecked('youtube',this.checked)"> Já entrei</label></div>
+    <div class="plat-row"><a class="pl-tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/login" onclick="platformClicked('tiktok')">Entrar no TikTok</a><label><input type="checkbox" id="platCheck-tiktok" disabled onchange="platformChecked('tiktok',this.checked)"> Já entrei</label></div>
+    <button id="btnRelease" type="button" disabled onclick="releasePlatforms()">Liberar acesso</button>
+    <p class="login-hint" id="platformHint">Clique em cada plataforma, faça login lá e marque “Já entrei”.</p>
+  </div>
+</div>
 <header>
   <h1 id="appName">🌑 EQUIPE ECLIPSE</h1>
   <span class="badge">SÓ 2 TELAS = LEVE</span>
@@ -44,6 +118,26 @@
   <a id="updateBtn" target="_blank" rel="noopener" href="https://github.com/eueumoreira/equipe-eclipse/releases/download/latest/EquipeEclipse.exe">Baixar e atualizar</a>
   <button id="updateLater" type="button">Depois</button>
 </div>
+<div id="pointsBar">
+  <div class="points-main">
+    <label>🏆 Sua pontuação da semana — <span id="memberNameDisplay"></span><button id="btnLogout" type="button">Sair</button></label>
+    <div style="margin-top:8px"><span id="pointsValue">0 / 500 pontos</span> <span id="pointsMissing"></span></div>
+    <div class="points-track"><div id="pointsFill"></div></div>
+    <div id="pointsStatus">Faça login pra começar a pontuar.</div>
+    <div class="points-hint" id="pointsSyncStatus"></div>
+    <div class="points-hint" id="pointsCycle">1 ponto por minuto com o app aberto apoiando a live de outro membro · meta de 500 pontos pra pegar live na semana seguinte.</div>
+  </div>
+  <div class="points-actions">
+    <button id="btnSendPoints" type="button">📨 Enviar minha pontuação</button>
+    <p id="pointsSendStatus"></p>
+    <details id="pointsFallback">
+      <summary>Problemas ao enviar? Copie o texto da pontuação</summary>
+      <pre id="pointsText"></pre>
+      <button id="btnCopyPoints" type="button">Copiar texto</button>
+      <p class="points-hint">Cole esse texto e mande pro organizador antes de domingo às 18h.</p>
+    </details>
+  </div>
+</div>
 <div class="layout" id="layout">
   <aside>
     <h2>OPÇÕES</h2>
@@ -51,19 +145,28 @@
     <button id="btnAudio">🔇 Áudio: OFF</button>
     <button id="btnAgenda">👁 Ocultar agendas: OFF</button>
     <button id="btnDemo">▶ Ver exemplo</button>
+    <button id="btnRedoPlatforms">↻ Refazer login nas plataformas</button>
     <button id="btnEnd" class="danger">✕ Encerrar</button>
     <h2 style="margin-top:16px">PLATAFORMAS</h2>
     <div class="plat"><span class="sw" style="background:#53fc18"></span>Kick</div>
     <div class="plat"><span class="sw" style="background:#9146ff"></span>Twitch</div>
     <div class="plat"><span class="sw" style="background:#ff0000"></span>YouTube</div>
     <div class="plat"><span class="sw" style="background:#fff"></span>TikTok (abre sozinho na vez dele)</div>
+    <h2 style="margin-top:16px">ENTRAR NAS PLATAFORMAS</h2>
+    <p style="font-size:12px;color:#94a3b8">Logado na plataforma, sua visualização conta na sua conta. Abre a página oficial de login de cada uma.</p>
+    <div class="plat-login">
+      <a class="pl-twitch" target="_blank" rel="noopener" href="https://www.twitch.tv/login">Entrar na Twitch</a>
+      <a class="pl-kick" target="_blank" rel="noopener" href="https://kick.com/login">Entrar na Kick</a>
+      <a class="pl-youtube" target="_blank" rel="noopener" href="https://accounts.google.com/ServiceLogin?continue=https://www.youtube.com/">Entrar no YouTube</a>
+      <a class="pl-tiktok" target="_blank" rel="noopener" href="https://www.tiktok.com/login">Entrar no TikTok</a>
+    </div>
     <p style="font-size:12px;color:#94a3b8">Áudio desligado e players pequenos pra não pesar. A troca de live é automática no horário da agenda — a live do TikTok abre sozinha numa janela nova quando chega a vez dela, sem precisar clicar.</p>
   </aside>
   <main id="screens"></main>
 </div>
 <div id="ended"><h2>Sessão encerrada</h2><p>As lives foram paradas.</p><button onclick="location.reload()">Voltar a pontuar</button></div>
 <script>
-let CFG=null, AGENDA=null, audioOn=false, hideAgenda=false, demo=false, currentKey="";
+let CFG=null, AGENDA=null, audioOn=false, hideAgenda=false, demo=false, ended=false, currentKey="";
 const openedTikTok=new Set(); // 1 abertura automática por dia+horário+tela+canal
 const blockedTikTok={}; // tela -> chave do slot em que o navegador bloqueou o popup
 const $=s=>document.querySelector(s);
@@ -104,6 +207,317 @@ function entryFor(screenIdx){
   const s=day[String(slot).padStart(2,"0")+":00"]||day[slot];
   return s?s[screenIdx]||null:null;
 }
+// ---- Pontuação semanal -------------------------------------------------
+// 1 ponto por minuto com o app aberto E pontuando: identificado pelo
+// nome, fora do modo exemplo/encerrado e com a live de OUTRO membro em
+// pelo menos uma tela (vaga vazia ou só a própria live não pontua).
+// Semana de pontos: domingo 18h a domingo 18h (BRT), corte na geração
+// da agenda. Pontos ficam guardados neste aparelho, por membro e semana;
+// tempo com o app fechado (ou PC dormindo) não conta.
+// Identidade: conta Supabase Auth criada no formulário (nome de
+// usuário + senha). Por dentro o nome é mapeado pra um e-mail sintético
+// determinístico (o Supabase exige e-mail) — detalhe interno, a pessoa
+// só usa nome e senha. A senha só vai ao Supabase Auth; aqui guardamos
+// só os tokens da sessão neste aparelho. A pontuação é chaveada pelo
+// nome de usuário, que é o mesmo nome do membro no rodízio/agenda.
+const POINTS_KEY="ee_pontos_v1", SESSION_KEY="ee_sessao_v1";
+function storageGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function storageSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+let memberName="", session=null, appStarted=false, lastSyncedPoints="";
+let pointsData={}; try{pointsData=JSON.parse(storageGet(POINTS_KEY)||"{}")||{}}catch(e){pointsData={}}
+let lastCreditAt=null; // última marca de tempo já creditada (ms)
+function pad2(n){return String(n).padStart(2,"0")}
+function dateKeyLocal(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
+function cycleStart(d){ // domingo 18h mais recente (início da semana de pontos)
+  const c=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay(),18,0,0,0);
+  if(d<c)c.setDate(c.getDate()-7);
+  return c;
+}
+function cycleKeyOf(d){return dateKeyLocal(cycleStart(d))}
+function shiftCycleKey(key,days){const[y,m,dd]=key.split("-").map(Number);const d=new Date(y,m-1,dd+days);return dateKeyLocal(d)}
+function metaPontos(){return Number(CFG&&CFG.pontosMetaSemanal)||500}
+function pontosPorMinuto(){return Number(CFG&&CFG.pontosPorMinuto)||1}
+function cycleRecord(nome,key,create){
+  if(!nome)return null;
+  if(create){pointsData[nome]=pointsData[nome]||{};pointsData[nome][key]=pointsData[nome][key]||{points:0,sentPoints:0}}
+  return (pointsData[nome]||{})[key]||null;
+}
+function savePoints(){
+  // Mantém só as últimas 4 semanas de cada membro (atual + anteriores
+  // ainda dá pra enviar depois do corte, se a pessoa esquecer).
+  const keepFrom=shiftCycleKey(cycleKeyOf(nowBRT()),-21);
+  Object.values(pointsData).forEach(semanas=>Object.keys(semanas).forEach(k=>{if(k<keepFrom)delete semanas[k]}));
+  storageSet(POINTS_KEY,JSON.stringify(pointsData));
+}
+function countingState(){
+  if(ended)return{ok:false,txt:"⏸ Sessão encerrada — pontuação pausada."};
+  if(demo)return{ok:false,txt:"⏸ Modo exemplo — não pontua."};
+  if(!memberName)return{ok:false,txt:"Faça login pra começar a pontuar."};
+  if(!CFG||!AGENDA)return{ok:false,txt:"Carregando a agenda…"};
+  const entries=[entryFor(0),entryFor(1)].filter(Boolean);
+  if(!entries.length)return{ok:false,txt:"⏸ Pausado: nenhuma live do rodízio agora (vagas abertas não pontuam)."};
+  if(!entries.some(e=>String(e.nome).toLowerCase()!==memberName.toLowerCase()))
+    return{ok:false,txt:"⏸ Pausado: só a sua live está no rodízio agora — pontua apoiando outro membro."};
+  return{ok:true,txt:"▶ Pontuando agora: +1 ponto por minuto apoiando o rodízio."};
+}
+function pointsTick(){
+  const now=Date.now(), st=countingState();
+  if(!st.ok){lastCreditAt=null;renderPoints(st);return}
+  if(lastCreditAt===null){lastCreditAt=now;renderPoints(st);return}
+  const raw=now-lastCreditAt;
+  // Crédito pelo tempo decorrido (releituras não duplicam). Teto de
+  // 2 min por conferência: se o PC dormiu ou a aba ficou congelada, o
+  // excesso é descartado em vez de virar ponto retroativo.
+  const mins=Math.floor(Math.min(raw,120000)/60000);
+  if(mins>0){
+    const rec=cycleRecord(memberName,cycleKeyOf(nowBRT()),true);
+    rec.points+=mins*pontosPorMinuto();
+    lastCreditAt=raw>120000?now:lastCreditAt+mins*60000;
+    savePoints();
+    if(rec.points%10===0||rec.points>=metaPontos())syncPoints().catch(()=>{}); // marcos: a cada 10 pontos e na meta
+  }
+  renderPoints(st);
+}
+function renderPoints(st){
+  st=st||countingState();
+  const meta=metaPontos(), key=cycleKeyOf(nowBRT());
+  const rec=cycleRecord(memberName,key,false);
+  const pts=rec?rec.points:0;
+  $("#pointsValue").textContent=pts+" / "+meta+" pontos";
+  $("#pointsFill").style.width=Math.min(100,meta?pts/meta*100:0)+"%";
+  $("#pointsMissing").textContent=!memberName?"":(pts>=meta?"✅ meta atingida — você pega live na semana seguinte!":"faltam "+(meta-pts)+" pontos ("+Math.floor((meta-pts)/60)+"h"+pad2((meta-pts)%60)+" de lurk)");
+  $("#pointsStatus").textContent=st.txt;
+  if(!ended)$("#statusTxt").textContent=st.ok?"Pontuando":"Pontuação pausada";
+  const fim=new Date(cycleStart(nowBRT()).getTime()+7*24*3600*1000);
+  const prevKey=shiftCycleKey(key,-7), prev=cycleRecord(memberName,prevKey,false);
+  let cicloTxt="Semana de pontos até domingo "+pad2(fim.getDate())+"/"+pad2(fim.getMonth()+1)+" às 18h — envie sua pontuação antes do corte. 1 ponto/minuto · meta "+meta+" pra pegar live na semana seguinte (novo entra na primeira semana).";
+  if(prev&&prev.points>0&&prev.sentPoints<prev.points)
+    cicloTxt+=" ⚠️ Você tem "+prev.points+" pontos da semana passada ainda não enviados — o botão abaixo manda as duas semanas.";
+  $("#pointsCycle").textContent=cicloTxt;
+  const btn=$("#btnSendPoints");
+  const pendente=(rec&&rec.sentPoints<pts)||(prev&&prev.sentPoints<prev.points);
+  btn.disabled=!memberName||(!pts&&!(prev&&prev.points));
+  btn.textContent=!memberName?"📨 Enviar minha pontuação":(pendente?"📨 Enviar minha pontuação":(pts||(prev&&prev.points)?"✅ Pontuação enviada — enviar de novo":"📨 Enviar minha pontuação"));
+  $("#memberNameDisplay").textContent=memberName||"";
+  $("#pointsText").textContent=memberName?pointsText(): "Faça login primeiro.";
+}
+function pointsPayload(){
+  const key=cycleKeyOf(nowBRT()), prevKey=shiftCycleKey(key,-7);
+  const rec=cycleRecord(memberName,key,false), prev=cycleRecord(memberName,prevKey,false);
+  const semanas={}; semanas[key]=rec?rec.points:0;
+  if(prev&&prev.points>0)semanas[prevKey]=prev.points;
+  return{key,prevKey,semanas,pts:semanas[key]};
+}
+function pointsText(){
+  const p=pointsPayload();
+  return "Pontuação Equipe Eclipse — "+memberName+"\n"+
+    Object.entries(p.semanas).map(([k,v])=>"Semana de "+k+" (domingo 18h a domingo 18h): "+v+" pontos").join("\n")+
+    "\n\n```json\n"+JSON.stringify({nome:memberName,semanas:p.semanas},null,2)+"\n```";
+}
+async function sendPoints(){
+  if(!memberName)return;
+  const btn=$("#btnSendPoints"), status=$("#pointsSendStatus"), p=pointsPayload();
+  $("#pointsText").textContent=pointsText();
+  const accessKey=String((CFG&&CFG.web3FormsAccessKey)||"").trim();
+  const show=(cor,txt)=>{status.style.display="block";status.style.color=cor;status.textContent=txt};
+  if(!accessKey){
+    show("#f5c86b","O envio direto ainda está sendo ativado. Abra “Problemas ao enviar?” aqui embaixo, copie o texto e mande pro organizador. 🙏");
+    $("#pointsFallback").open=true;return;
+  }
+  btn.disabled=true;btn.textContent="Enviando…";
+  await syncPoints(true).catch(()=>{});
+  try{
+    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({access_key:accessKey,subject:"[Equipe Eclipse] Pontuação: "+memberName+" — "+p.pts+" pontos (semana de "+p.key+")",from_name:"Equipe Eclipse — pontuação",botcheck:false,
+        nome:memberName,pontos_semana_atual:p.pts,semana_atual:p.key,pontos_json:JSON.stringify({nome:memberName,semanas:p.semanas},null,2)})});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok||data.success!==true)throw new Error(data.message||("HTTP "+r.status));
+    Object.entries(p.semanas).forEach(([k,v])=>{cycleRecord(memberName,k,true).sentPoints=Math.max(cycleRecord(memberName,k,true).sentPoints||0,v)});
+    savePoints();
+    show("#7ee787","✅ Pontuação enviada, "+memberName+"! O organizador registra e, com "+metaPontos()+" pontos ou mais, você pega live na semana seguinte. 🌑");
+  }catch(e){
+    show("#ff9d9d","Não consegui enviar agora. Abra “Problemas ao enviar?” aqui embaixo, copie o texto e mande pro organizador. 🙏");
+    $("#pointsFallback").open=true;
+  }
+  renderPoints();
+}
+
+// ---- Conta / login (Supabase Auth) ------------------------------------
+function normUsuario(v){return String(v||"").trim().toLowerCase()}
+function emailSintetico(u){return u+"@membros.equipeeclipse.app"}
+function supabaseConfigurado(){return !!(CFG&&String(CFG.supabaseUrl||"").trim()&&String(CFG.supabaseAnonKey||"").trim())}
+function sbBase(){return String(CFG.supabaseUrl).replace(/\/$/,"")}
+function saveSession(data,username){
+  session={access_token:data.access_token,refresh_token:data.refresh_token,
+    expires_at:data.expires_at||(Math.floor(Date.now()/1000)+(data.expires_in||3600)),
+    user:{id:(data.user&&data.user.id)||(session&&session.user&&session.user.id)||"",
+          username:username||(data.user&&data.user.user_metadata&&data.user.user_metadata.username)||(session&&session.user&&session.user.username)||""}};
+  storageSet(SESSION_KEY,JSON.stringify(session));
+  return session;
+}
+function loadStoredSession(){
+  try{const v=JSON.parse(storageGet(SESSION_KEY)||"null");return v&&v.access_token&&v.user&&v.user.username?v:null}catch(e){return null}
+}
+async function sbAuth(path,body,token){
+  const headers={"apikey":CFG.supabaseAnonKey,"Content-Type":"application/json"};
+  if(token)headers["Authorization"]="Bearer "+token;
+  let r;
+  try{r=await fetch(sbBase()+path,{method:"POST",headers,body:JSON.stringify(body||{})})}
+  catch(e){throw new Error("rede")}
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(String(data.error_description||data.msg||data.message||("HTTP "+r.status)));
+  return data;
+}
+async function refreshSession(){
+  if(!session||!session.refresh_token)throw new Error("sem-sessao");
+  const data=await sbAuth("/auth/v1/token?grant_type=refresh_token",{refresh_token:session.refresh_token});
+  return saveSession(data,session.user.username);
+}
+async function ensureFreshSession(){
+  if(!session)return null;
+  if(session.expires_at&&session.expires_at<Math.floor(Date.now()/1000)+60)return refreshSession();
+  return session;
+}
+function showGate(erro){
+  $("#loginGate").style.display="flex";
+  const err=$("#loginError");
+  if(erro){err.textContent=erro;err.style.display="block"}else err.style.display="none";
+  if(!supabaseConfigurado()){
+    $("#loginHint").textContent="O login ainda está sendo ativado pelo organizador. Tente de novo em breve. 🌑";
+    $("#loginUser").disabled=true;$("#loginPass").disabled=true;$("#btnLogin").disabled=true;
+  }
+}
+function hideGate(){$("#loginGate").style.display="none";$("#loginPass").value=""}
+// Confirmação das 4 plataformas: a pessoa clica no botão oficial de
+// cada uma, loga lá e marca "Já entrei". O app NÃO verifica esse login
+// (sem OAuth) — é a confirmação da pessoa, como o organizador escolheu.
+// Fica guardado por conta neste aparelho: não pede de novo a cada
+// abertura; "Refazer login nas plataformas" na barra lateral limpa e
+// pede de novo (ex.: trocou de conta numa plataforma).
+const PLATFORMS=["twitch","kick","youtube","tiktok"], PLAT_KEY="ee_plataformas_v1";
+let platClicked={}, platConfirmed={};
+function platStored(){
+  try{return JSON.parse(storageGet(PLAT_KEY)||"{}")||{}}catch(e){return{}}
+}
+function platformsDone(username){
+  const rec=platStored()[username]||{};
+  return PLATFORMS.every(p=>rec[p]===true);
+}
+function showPlatformGate(){
+  platClicked={}; platConfirmed={};
+  PLATFORMS.forEach(p=>{const c=$("#platCheck-"+p);c.checked=false;c.disabled=true});
+  $("#btnRelease").disabled=true;
+  $("#platformHint").textContent="Clique em cada plataforma, faça login lá e marque “Já entrei”.";
+  $("#platformGate").style.display="flex";
+}
+function platformClicked(p){
+  platClicked[p]=true;
+  $("#platCheck-"+p).disabled=false;
+}
+function platformChecked(p,checked){
+  if(checked&&!platClicked[p]){ // só confirma depois de abrir a plataforma
+    $("#platCheck-"+p).checked=false;
+    $("#platformHint").textContent="Primeiro clique no botão da plataforma e faça login lá, depois marque “Já entrei”.";
+    return;
+  }
+  platConfirmed[p]=!!checked;
+  const faltam=PLATFORMS.filter(x=>!platConfirmed[x]);
+  $("#btnRelease").disabled=faltam.length>0;
+  $("#platformHint").textContent=faltam.length?("Falta confirmar: "+faltam.join(", ")+"."):"Tudo confirmado! Clique em Liberar acesso. 🌑";
+}
+async function releasePlatforms(){
+  if(!PLATFORMS.every(p=>platConfirmed[p]))return;
+  const all=platStored();
+  all[session.user.username]={twitch:true,kick:true,youtube:true,tiktok:true,confirmadoEm:new Date().toISOString()};
+  storageSet(PLAT_KEY,JSON.stringify(all));
+  $("#platformGate").style.display="none";
+  await enterApp();
+}
+function redoPlatforms(){
+  if(!session)return;
+  const all=platStored(); delete all[session.user.username];
+  storageSet(PLAT_KEY,JSON.stringify(all));
+  lastCreditAt=null;
+  showPlatformGate();
+}
+async function enterApp(){
+  memberName=session.user.username; lastCreditAt=null; hideGate();
+  if(!platformsDone(memberName)){renderPoints();showPlatformGate();return}
+  await syncProfile().catch(()=>{});
+  await pullPoints().catch(()=>{});
+  if(!appStarted){appStarted=true;startIntervals()}
+  await loadAgenda();
+  render(); pointsTick();
+  syncPoints().catch(()=>{});
+}
+async function doLogin(){
+  const usuario=normUsuario($("#loginUser").value), senha=$("#loginPass").value;
+  const btn=$("#btnLogin");
+  if(!usuario||!senha){showGate("Digite seu nome de usuário e sua senha.");return}
+  btn.disabled=true;btn.textContent="Entrando…";
+  try{
+    const data=await sbAuth("/auth/v1/token?grant_type=password",{email:emailSintetico(usuario),password:senha});
+    saveSession(data,usuario);
+    await enterApp();
+  }catch(e){
+    if(e.message==="rede")showGate("Sem conexão agora. Confira sua internet e tente de novo.");
+    else showGate("Nome de usuário ou senha incorretos. Confira e tente de novo — se ainda não tem conta, preencha o formulário de inscrição.");
+  }
+  btn.disabled=false;btn.textContent="Entrar";
+}
+async function doLogout(){
+  try{if(session&&supabaseConfigurado())await sbAuth("/auth/v1/logout",{},session.access_token)}catch(e){}
+  session=null;memberName="";lastCreditAt=null;lastSyncedPoints="";
+  try{localStorage.removeItem(SESSION_KEY)}catch(e){}
+  demo=false;ended=false;$("#layout").style.display="";$("#ended").style.display="none";$("#platformGate").style.display="none";
+  renderPoints();showGate("");
+}
+// ---- Pontuação online (tabela pontos no Supabase) ---------------------
+// Sincroniza o total da semana (atual + anterior) da conta. Vale sempre
+// o MAIOR total entre aparelho e servidor — nunca soma, então relogar,
+// sincronizar de novo ou usar outro aparelho não duplica minuto nenhum.
+async function sbRest(path,options){
+  await ensureFreshSession();
+  const headers=Object.assign({"apikey":CFG.supabaseAnonKey,"Authorization":"Bearer "+session.access_token,"Content-Type":"application/json"},(options&&options.headers)||{});
+  let r;
+  try{r=await fetch(sbBase()+path,Object.assign({},options,{headers}))}
+  catch(e){throw new Error("rede")}
+  const data=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return data;
+}
+async function syncProfile(){
+  if(!session||!supabaseConfigurado())return;
+  await sbRest("/rest/v1/perfis?on_conflict=id",{method:"POST",
+    headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify({id:session.user.id,username:session.user.username})});
+}
+async function pullPoints(){
+  if(!session||!supabaseConfigurado())return;
+  const rows=await sbRest("/rest/v1/pontos?select=semana,pontos&user_id=eq."+encodeURIComponent(session.user.id),{method:"GET"});
+  (rows||[]).forEach(row=>{
+    const rec=cycleRecord(memberName,row.semana,true);
+    rec.points=Math.max(rec.points,Number(row.pontos)||0);
+  });
+  savePoints();
+}
+async function syncPoints(force){
+  if(!session||!memberName||!supabaseConfigurado())return;
+  const p=pointsPayload();
+  const rows=Object.entries(p.semanas).filter(([,v])=>v>0)
+    .map(([semana,pontos])=>({user_id:session.user.id,username:memberName,semana,pontos}));
+  const key=JSON.stringify(rows);
+  if(!rows.length||(!force&&key===lastSyncedPoints))return;
+  try{
+    await sbRest("/rest/v1/pontos?on_conflict=user_id,semana",{method:"POST",
+      headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows)});
+    lastSyncedPoints=key;
+    $("#pointsSyncStatus").textContent="☁️ Pontuação salva na sua conta.";
+  }catch(e){
+    $("#pointsSyncStatus").textContent="⚠️ Pontuação guardada neste aparelho; a sincronização com a conta falhou agora e tenta de novo sozinha.";
+  }
+}
+
 function embedUrl(e){
   const muted=!audioOn, host=location.hostname||"localhost";
   const canal=(e.canal||"").replace(/^@/,"");
@@ -175,12 +589,43 @@ function render(){
   }).join("");
   currentKey=todayKey(d)+"|"+slot+"|"+audioOn+"|"+JSON.stringify([entryFor(0),entryFor(1)]);
 }
-async function load(){
+async function loadAgenda(){
+  if(!demo)AGENDA=await (await fetch("agenda.json?v="+Date.now())).json();
+}
+async function load(){ // botão Atualizar lista (já logado)
   CFG=await (await fetch("config.json?v="+Date.now())).json();
   document.title=CFG.appName; $("#appName").textContent="🌑 "+CFG.appName.toUpperCase(); $("#owner").textContent=CFG.owner;
   checkUpdate(CFG.appVersion);
-  if(!demo)AGENDA=await (await fetch("agenda.json?v="+Date.now())).json();
+  await loadAgenda();
   render();
+  pointsTick();
+}
+async function init(){
+  // Tela de login bloqueia o sistema: agenda, telas e pontuação só
+  // carregam depois de logar (ou com sessão válida guardada).
+  try{CFG=await (await fetch("config.json?v="+Date.now())).json()}catch(e){CFG=null}
+  if(CFG){document.title=CFG.appName;$("#appName").textContent="🌑 "+CFG.appName.toUpperCase();$("#owner").textContent=CFG.owner;checkUpdate(CFG.appVersion)}
+  renderPoints();
+  if(!supabaseConfigurado()){showGate("");return}
+  session=loadStoredSession();
+  if(session){
+    try{await ensureFreshSession();await enterApp();return}
+    catch(e){session=null;try{localStorage.removeItem(SESSION_KEY)}catch(err){}}
+  }
+  showGate("");
+}
+function startIntervals(){
+  setInterval(async()=>{ // troca automática de horário + pega edições manuais da agenda
+    if(!memberName)return;
+    const d=nowBRT(),slot=slotOf(d);
+    if(!demo){try{AGENDA=await (await fetch("agenda.json?v="+Date.now())).json()}catch(e){}}
+    const key=todayKey(d)+"|"+slot+"|"+audioOn+"|"+JSON.stringify([entryFor(0),entryFor(1)]);
+    $("#clock").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    if(key!==currentKey)render();
+  },30000);
+  setInterval(refreshUpdateCheck,15*60*1000); // confere versão nova a cada 15 min, sem precisar reabrir
+  setInterval(pointsTick,15000); // credita 1 ponto/minuto pontuando, sem duplicar nas releituras
+  setInterval(()=>{syncPoints().catch(()=>{})},5*60*1000); // sincroniza a pontuação com a conta a cada 5 min
 }
 $("#btnUpdate").onclick=load;
 $("#updateLater").onclick=()=>{ // adia só esta versão; se sair outra mais nova, avisa de novo
@@ -188,7 +633,9 @@ $("#updateLater").onclick=()=>{ // adia só esta versão; se sair outra mais nov
 };
 $("#btnAudio").onclick=e=>{audioOn=!audioOn;e.target.textContent=audioOn?"🔊 Áudio: ON":"🔇 Áudio: OFF";render()};
 $("#btnAgenda").onclick=e=>{hideAgenda=!hideAgenda;e.target.textContent="👁 Ocultar agendas: "+(hideAgenda?"ON":"OFF");render()};
-$("#btnEnd").onclick=()=>{$("#layout").style.display="none";$("#ended").style.display="block";$("#statusTxt").textContent="Encerrado"};
+$("#btnEnd").onclick=()=>{ended=true;$("#layout").style.display="none";$("#ended").style.display="block";$("#statusTxt").textContent="Encerrado";renderPoints()};
+$("#btnSendPoints").onclick=sendPoints;
+$("#btnCopyPoints").onclick=async()=>{try{await navigator.clipboard.writeText($("#pointsText").textContent);$("#btnCopyPoints").textContent="Copiado ✓"}catch(e){}};
 $("#btnDemo").onclick=()=>{
   demo=true;const d=nowBRT(),day=DAYS[d.getDay()],days={};
   const ex=[{nome:"moreiragamerr",plataforma:"youtube",canal:"moreiragamerr",channelId:"UCTFkB4DSsuTTKTpQdIOvwmg"},
@@ -196,17 +643,14 @@ $("#btnDemo").onclick=()=>{
             {nome:"exemplo_twitch",plataforma:"twitch",canal:"exemplo_twitch"},
             {nome:"moreiragamerr",plataforma:"tiktok",canal:"moreiragamerr"}];
   days[day]={};CFG.slotHours.forEach((h,i)=>{days[day][String(h).padStart(2,"0")+":00"]=[ex[i%4],ex[(i+2)%4]]});
-  AGENDA={days};render();
+  AGENDA={days};render();renderPoints();
 };
-load();
-setInterval(async()=>{ // troca automática de horário + pega edições manuais da agenda
-  const d=nowBRT(),slot=slotOf(d);
-  if(!demo){try{AGENDA=await (await fetch("agenda.json?v="+Date.now())).json()}catch(e){}}
-  const key=todayKey(d)+"|"+slot+"|"+audioOn+"|"+JSON.stringify([entryFor(0),entryFor(1)]);
-  $("#clock").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
-  if(key!==currentKey)render();
-},30000);
-setInterval(refreshUpdateCheck,15*60*1000); // confere versão nova a cada 15 min, sem precisar reabrir
+$("#btnLogin").onclick=doLogin;
+$("#loginPass").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
+$("#loginUser").addEventListener("keydown",e=>{if(e.key==="Enter")$("#loginPass").focus()});
+$("#btnLogout").onclick=doLogout;
+$("#btnRedoPlatforms").onclick=redoPlatforms;
+init();
 </script>
 </body>
 </html>
