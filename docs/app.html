@@ -70,6 +70,15 @@
   .points-actions summary{font-size:12px;color:#94a3b8;cursor:pointer}
   .points-actions pre{background:#0a0618;padding:10px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap}
   #btnCopyPoints{padding:8px 14px;border:0;border-radius:8px;background:#2c1a52;color:#fff;cursor:pointer}
+  .vaga-btn{display:inline-block;margin-top:4px;padding:6px 12px;border:0;border-radius:8px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;font-weight:800;font-size:12px;cursor:pointer}
+  .vaga-btn:disabled{opacity:.55;cursor:default}
+  .vaga-cancel{background:#2c1a52;color:#f5c86b;border:1px solid #f5b942}
+  #vagaStatus{display:none;margin:12px 12px 0;padding:12px 16px;border-radius:12px;font-weight:700;font-size:14px;background:#120a26;border:1px solid #4a2a7a}
+  #profileBar{display:none;margin:12px 12px 0;padding:12px 16px;background:#120a26;border:1px solid #f5b942;border-radius:12px}
+  #profileBar label{font-weight:700;color:#f5c86b;font-size:14px}
+  #profileBar .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  #profileBar select,#profileBar input{flex:1 1 160px;padding:10px;border-radius:8px;border:1px solid #4a2a7a;background:#0a0618;color:#fff}
+  #btnSaveProfile{padding:10px 18px;border:0;border-radius:8px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;font-weight:800;cursor:pointer}
   #ended{display:none;text-align:center;padding:60px 20px} #ended button{padding:12px 24px;border:0;border-radius:10px;background:linear-gradient(90deg,#f5b942,#ff8a3d);color:#1a0f00;color:#fff;font-size:16px;cursor:pointer}
   @media(max-width:900px){.layout{flex-direction:column}aside{width:100%;flex:none}main{grid-template-columns:1fr;width:100%}}
 </style>
@@ -138,6 +147,18 @@
     </details>
   </div>
 </div>
+<div id="profileBar">
+  <label>📺 Complete seu canal pra poder pegar horário vago</label>
+  <p class="points-hint">Falta sua plataforma/canal na conta. Preenche uma vez só — é esse canal que entra na tela quando você pegar uma vaga livre.</p>
+  <div class="row">
+    <select id="profilePlatform"><option value="kick">Kick</option><option value="twitch">Twitch</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option></select>
+    <input id="profileChannel" placeholder="nome do canal (sem @)">
+    <input id="profileChannelId" placeholder="ID do YouTube (UC...) — só se for YouTube" style="display:none">
+    <button id="btnSaveProfile" type="button">Salvar meu canal</button>
+  </div>
+  <p id="profileStatus" style="display:none;font-weight:700;font-size:14px;margin:8px 0 0"></p>
+</div>
+<div id="vagaStatus" role="status"></div>
 <div class="layout" id="layout">
   <aside>
     <h2>OPÇÕES</h2>
@@ -166,10 +187,11 @@
 </div>
 <div id="ended"><h2>Sessão encerrada</h2><p>As lives foram paradas.</p><button onclick="location.reload()">Voltar a pontuar</button></div>
 <script>
-let CFG=null, AGENDA=null, audioOn=false, hideAgenda=false, demo=false, ended=false, currentKey="";
+let CFG=null, AGENDA=null, RESERVAS=[], PROFILE=null, ELIG=null, vagaBusy=false, audioOn=false, hideAgenda=false, demo=false, ended=false, currentKey="";
 const openedTikTok=new Set(); // 1 abertura automática por dia+horário+tela+canal
 const blockedTikTok={}; // tela -> chave do slot em que o navegador bloqueou o popup
 const $=s=>document.querySelector(s);
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const DAYS=["domingo","segunda","terca","quarta","quinta","sexta","sabado"];
 // Versão do programa pra PC, injetada na URL pelo .exe (?v=1.0.2).
 // No navegador comum não vem versão: aí não mostra aviso nenhum.
@@ -199,13 +221,25 @@ async function refreshUpdateCheck(){ // relê só a versão publicada, sem mexer
 function nowBRT(){return new Date(new Date().toLocaleString("en-US",{timeZone:CFG?CFG.timezone:"America/Sao_Paulo"}))}
 function slotOf(d){const h=d.getHours();const hs=CFG.slotHours;for(let i=hs.length-1;i>=0;i--){if(h>=hs[i]&&h<hs[i]+CFG.slotDurationHours)return hs[i]}return null}
 function todayKey(d){return d.toISOString().slice(0,10)}
-function entryFor(screenIdx){
+function staticEntry(screenIdx,dateKey,hour,dayName){
   if(!AGENDA||!AGENDA.days)return null;
-  const d=nowBRT(),slot=slotOf(d); if(slot===null)return null;
-  const day=AGENDA.days[todayKey(d)]||AGENDA.days[DAYS[d.getDay()]];
+  const day=AGENDA.days[dateKey]||(dayName?AGENDA.days[dayName]:null);
   if(!day)return null;
-  const s=day[String(slot).padStart(2,"0")+":00"]||day[slot];
+  const s=day[String(hour).padStart(2,"0")+":00"]||day[hour];
   return s?s[screenIdx]||null:null;
+}
+function reservationEntry(screenIdx,dateKey,hour){
+  if(demo)return null;
+  const r=RESERVAS.find(r=>r.data===dateKey&&Number(r.hora)===hour&&Number(r.tela)===screenIdx);
+  return r?{nome:r.username,plataforma:r.plataforma,canal:r.canal,channelId:r.channel_id||undefined,reservaId:r.id,reservaUserId:r.user_id}:null;
+}
+function entryAt(screenIdx,dateKey,hour,dayName){
+  // Agenda estática manda; reserva automática só preenche vaga livre.
+  return staticEntry(screenIdx,dateKey,hour,dayName)||reservationEntry(screenIdx,dateKey,hour);
+}
+function entryFor(screenIdx){
+  const d=nowBRT(),slot=slotOf(d); if(slot===null)return null;
+  return entryAt(screenIdx,todayKey(d),slot,DAYS[d.getDay()]);
 }
 // ---- Pontuação semanal -------------------------------------------------
 // 1 ponto por minuto com o app aberto E pontuando: identificado pelo
@@ -447,6 +481,8 @@ async function enterApp(){
   await pullPoints().catch(()=>{});
   if(!appStarted){appStarted=true;startIntervals()}
   await loadAgenda();
+  await loadReservas();
+  refreshEligibility().catch(()=>{});
   render(); pointsTick();
   syncPoints().catch(()=>{});
 }
@@ -467,7 +503,7 @@ async function doLogin(){
 }
 async function doLogout(){
   try{if(session&&supabaseConfigurado())await sbAuth("/auth/v1/logout",{},session.access_token)}catch(e){}
-  session=null;memberName="";lastCreditAt=null;lastSyncedPoints="";
+  session=null;memberName="";lastCreditAt=null;lastSyncedPoints="";RESERVAS=[];PROFILE=null;ELIG=null;$("#profileBar").style.display="none";$("#vagaStatus").style.display="none";
   try{localStorage.removeItem(SESSION_KEY)}catch(e){}
   demo=false;ended=false;$("#layout").style.display="";$("#ended").style.display="none";$("#platformGate").style.display="none";
   renderPoints();showGate("");
@@ -483,14 +519,56 @@ async function sbRest(path,options){
   try{r=await fetch(sbBase()+path,Object.assign({},options,{headers}))}
   catch(e){throw new Error("rede")}
   const data=await r.json().catch(()=>null);
-  if(!r.ok)throw new Error("HTTP "+r.status);
+  if(!r.ok)throw new Error(String((data&&data.message)||("HTTP "+r.status)));
   return data;
 }
 async function syncProfile(){
   if(!session||!supabaseConfigurado())return;
-  await sbRest("/rest/v1/perfis?on_conflict=id",{method:"POST",
-    headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
-    body:JSON.stringify({id:session.user.id,username:session.user.username})});
+  try{
+    const rows=await sbRest("/rest/v1/perfis?select=username,plataforma,canal,channel_id&id=eq."+encodeURIComponent(session.user.id),{method:"GET"});
+    PROFILE=(rows&&rows[0])||null;
+  }catch(e){PROFILE=null}
+  if(!PROFILE){
+    try{
+      await sbRest("/rest/v1/perfis?on_conflict=id",{method:"POST",
+        headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+        body:JSON.stringify({id:session.user.id,username:session.user.username})});
+      PROFILE={username:session.user.username,plataforma:null,canal:null,channel_id:null};
+    }catch(e){}
+  }
+  renderProfileBar();
+}
+function profileComplete(){return !!(PROFILE&&PROFILE.plataforma&&PROFILE.canal)}
+function renderProfileBar(){
+  const bar=$("#profileBar");
+  if(!memberName||profileComplete()){bar.style.display="none";return}
+  bar.style.display="block";
+  if(PROFILE&&PROFILE.plataforma)$("#profilePlatform").value=PROFILE.plataforma;
+  if(PROFILE&&PROFILE.canal)$("#profileChannel").value=PROFILE.canal;
+  $("#profileChannelId").style.display=$("#profilePlatform").value==="youtube"?"":"none";
+}
+async function saveProfile(){
+  const plataforma=$("#profilePlatform").value;
+  let canal=$("#profileChannel").value.trim().replace(/^@/,"");
+  const m=canal.match(/(?:kick\.com|twitch\.tv|youtube\.com\/@|tiktok\.com\/@)\/?@?([\w.-]+)/); if(m)canal=m[1];
+  const channelId=plataforma==="youtube"?$("#profileChannelId").value.trim():"";
+  const status=$("#profileStatus");
+  const show=(cor,txt)=>{status.style.display="block";status.style.color=cor;status.textContent=txt};
+  if(!/^[A-Za-z0-9._-]{1,60}$/.test(canal)){show("#ff9d9d","Digite o nome do canal sem @ e sem espaços.");return}
+  if(channelId&&!/^UC[A-Za-z0-9_-]{10,}$/.test(channelId)){show("#ff9d9d","Esse ID do YouTube não parece certo (começa com UC). Confira ou deixe em branco.");return}
+  const btn=$("#btnSaveProfile"); btn.disabled=true; btn.textContent="Salvando…";
+  try{
+    await sbRest("/rest/v1/perfis?on_conflict=id",{method:"POST",
+      headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify({id:session.user.id,username:session.user.username,plataforma,canal,channel_id:channelId||null})});
+    PROFILE={username:session.user.username,plataforma,canal,channel_id:channelId||null};
+    show("#7ee787","✅ Canal salvo! Agora você já pode pegar horário vago na agenda.");
+    setTimeout(renderProfileBar,1500);
+    refreshEligibility().catch(()=>{});
+  }catch(e){
+    show("#ff9d9d","Não consegui salvar agora. Se esse canal já estiver em outra conta, fala com o organizador; senão confere a internet e tenta de novo.");
+  }
+  btn.disabled=false; btn.textContent="Salvar meu canal";
 }
 async function pullPoints(){
   if(!session||!supabaseConfigurado())return;
@@ -516,6 +594,112 @@ async function syncPoints(force){
   }catch(e){
     $("#pointsSyncStatus").textContent="⚠️ Pontuação guardada neste aparelho; a sincronização com a conta falhou agora e tenta de novo sozinha.";
   }
+}
+
+// ---- Reserva automática de horário vago --------------------------------
+// Horário vago da agenda pode ser pego direto no app, sem mensagem pro
+// organizador. A reserva fica no Supabase (tabela reservas) e é mesclada
+// sobre a agenda estática na leitura: todo mundo vê quem pegou em até
+// 30s, e se for o horário atual a live entra na tela sozinha (TikTok
+// inclusive). Quem decide elegibilidade é o banco (função
+// reservar_vaga): 500+ pontos na semana anterior ou já na atual, ou
+// organizador. Novo sem 500 pede ao organizador nesta versão.
+function vagaMsg(cor,txt){
+  const el=$("#vagaStatus");
+  el.style.display="block"; el.style.color=cor; el.textContent=txt;
+}
+async function loadReservas(){
+  if(!session||!supabaseConfigurado()||demo)return;
+  const hoje=todayKey(nowBRT());
+  try{
+    const rows=await sbRest("/rest/v1/reservas?select=id,data,hora,tela,user_id,username,plataforma,canal,channel_id&data=eq."+hoje+"&order=hora,tela",{method:"GET"});
+    RESERVAS=rows||[];
+  }catch(e){
+    // Tabela ainda não criada (organizador não rodou o vagas.sql):
+    // agenda segue normal, só sem reserva automática.
+    RESERVAS=[];
+  }
+}
+async function refreshEligibility(){
+  if(!session||!supabaseConfigurado())return null;
+  ELIG=await sbRest("/rest/v1/rpc/minha_elegibilidade_vaga",{method:"POST",body:"{}"});
+  return ELIG;
+}
+function pontosElegibilidade(){
+  // Maior total entre semana atual/anterior, aparelho e servidor.
+  const key=cycleKeyOf(nowBRT()), prevKey=shiftCycleKey(key,-7);
+  const local=Math.max((cycleRecord(memberName,key,false)||{}).points||0,
+                       (cycleRecord(memberName,prevKey,false)||{}).points||0);
+  const servidor=ELIG?Math.max(Number(ELIG.pontos_semana_atual)||0,Number(ELIG.pontos_semana_anterior)||0):0;
+  return Math.max(local,servidor);
+}
+async function reservarVaga(hora,tela){
+  if(vagaBusy||demo||!memberName)return;
+  const hoje=todayKey(nowBRT());
+  if(entryAt(tela,hoje,hora,DAYS[nowBRT().getDay()])){
+    vagaMsg("#f5c86b","Esse horário acabou de ser preenchido. Atualiza a lista pra ver as vagas livres. 🙏");
+    await loadReservas(); render(); return;
+  }
+  if(!profileComplete()){
+    vagaMsg("#f5c86b","Antes de pegar uma vaga, complete sua plataforma/canal aqui em cima — é esse canal que entra na tela. 📺");
+    renderProfileBar(); $("#profileBar").scrollIntoView({behavior:"smooth"}); return;
+  }
+  vagaBusy=true; render();
+  try{
+    await syncPoints(true).catch(()=>{}); // garante os pontos de hoje no banco
+    await refreshEligibility().catch(()=>{});
+    const meta=metaPontos(), pts=pontosElegibilidade();
+    const elegivelLocal=memberName.toLowerCase()==="moreiragamerr"||pts>=meta;
+    if(ELIG&&!ELIG.elegivel&&!elegivelLocal){
+      vagaMsg("#ff9d9d","Você ainda não tem os "+meta+" pontos pra pegar vaga livre: está com "+pts+" pontos, faltam "+(meta-pts)+". Continua pontuando no rodízio que libera. 🏆");
+      return;
+    }
+    const ok=confirm("Pegar a vaga das "+pad2(hora)+":00 na Tela "+(tela+1)+" com seu canal "+PROFILE.canal+" ("+PROFILE.plataforma+")?");
+    if(!ok)return;
+    vagaMsg("#f5c86b","Reservando a vaga das "+pad2(hora)+":00…");
+    await sbRest("/rest/v1/rpc/reservar_vaga",{method:"POST",
+      body:JSON.stringify({p_data:hoje,p_hora:hora,p_tela:tela})});
+    await loadReservas(); render(); pointsTick();
+    vagaMsg("#7ee787","✅ Vaga sua, "+memberName+"! Horário das "+pad2(hora)+":00 na Tela "+(tela+1)+" reservado — sua live já aparece na agenda de todo mundo. 🌑");
+  }catch(e){
+    const msg=String(e&&e.message||"");
+    await loadReservas().catch(()=>{}); render();
+    if(msg.includes("vaga_ocupada"))vagaMsg("#ff9d9d","Outra pessoa pegou essa vaga um instante antes de você. Escolhe outro horário livre. 🙏");
+    else if(msg.includes("ja_no_horario"))vagaMsg("#f5c86b","Você já está numa das telas nesse horário — não dá pra pegar as duas. 😉");
+    else if(msg.includes("sem_pontos")){
+      const meta=metaPontos(), pts=pontosElegibilidade();
+      vagaMsg("#ff9d9d","Você ainda não tem os "+meta+" pontos pra pegar vaga livre: está com "+pts+" pontos, faltam "+(meta-pts)+". 🏆");
+    }
+    else if(msg.includes("perfil_incompleto")){vagaMsg("#f5c86b","Complete sua plataforma/canal aqui em cima antes de pegar a vaga. 📺");renderProfileBar()}
+    else if(msg.includes("horario_passado"))vagaMsg("#f5c86b","Esse horário já terminou. Escolhe um horário livre de hoje ainda por vir.");
+    else if(msg==="rede")vagaMsg("#ff9d9d","Sem conexão agora — a vaga não foi reservada. Confere a internet e tenta de novo.");
+    else vagaMsg("#ff9d9d","Não consegui reservar agora. Se continuar assim, avisa o organizador. 🙏");
+  }finally{
+    vagaBusy=false; render();
+  }
+}
+async function cancelarReserva(id,hora){
+  if(vagaBusy||!id)return;
+  if(!confirm("Cancelar sua reserva das "+pad2(hora)+":00? O horário volta a ficar vago pra outra pessoa."))return;
+  vagaBusy=true;
+  try{
+    await sbRest("/rest/v1/reservas?id=eq."+encodeURIComponent(id),{method:"DELETE"});
+    await loadReservas(); render(); pointsTick();
+    vagaMsg("#7ee787","Reserva das "+pad2(hora)+":00 cancelada — o horário está livre de novo.");
+  }catch(e){
+    vagaMsg("#ff9d9d","Não consegui cancelar agora. Confere a internet e tenta de novo.");
+  }finally{vagaBusy=false; render()}
+}
+function vagaButtonHtml(screenIdx,hour){
+  if(demo||!memberName||ended)return "";
+  const d=nowBRT(), slot=slotOf(d);
+  if(slot===null||hour<slot)return ""; // horário já realizado não reserva
+  const hoje=todayKey(d);
+  const e=entryAt(screenIdx,hoje,hour,DAYS[d.getDay()]);
+  if(!e)return `<button class="vaga-btn" type="button" ${vagaBusy?"disabled":""} onclick="reservarVaga(${hour},${screenIdx})">${vagaBusy?"Reservando…":"📌 Pegar esta vaga"}</button>`;
+  if(e.reservaId&&session&&e.reservaUserId===session.user.id)
+    return `<button class="vaga-btn vaga-cancel" type="button" ${vagaBusy?"disabled":""} onclick="cancelarReserva('${esc(e.reservaId)}',${hour})">Cancelar minha reserva</button>`;
+  return "";
 }
 
 function embedUrl(e){
@@ -553,7 +737,7 @@ function autoOpenTikTok(e,screenIdx){
   else blockedTikTok[screenIdx]=key; // popup bloqueado: botão de reserva + aviso
 }
 function playerHtml(e,screenIdx){
-  if(!e)return `<div><div style="font-size:40px">💤</div><p>Vaga aberta neste horário.</p></div>`;
+  if(!e){const slot=slotOf(nowBRT());return `<div><div style="font-size:40px">💤</div><p>Vaga aberta neste horário.</p>${slot===null?"":vagaButtonHtml(screenIdx,slot)}</div>`}
   const src=embedUrl(e);
   if(src)return `<iframe src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   const label=e.plataforma==="tiktok"?"Abrir live no TikTok":"Abrir live no YouTube";
@@ -561,17 +745,17 @@ function playerHtml(e,screenIdx){
   const note=e.plataforma==="tiktok"
     ?(blocked?"O navegador bloqueou a abertura automática. Clique no botão abaixo (ou permita popups deste site).":"O TikTok não deixa embutir o player aqui, então a live abre sozinha numa janela nova.")
     :"Sem ID do canal (UC...) pra embutir.";
-  return `<div><div style="font-size:40px">🔴</div><p><b>${e.nome}</b> — ${e.plataforma}<br><span style="color:#94a3b8">${note}</span></p><a class="openbtn" target="_blank" rel="noopener" href="${openUrl(e)}">${label}</a></div>`;
+  return `<div><div style="font-size:40px">🔴</div><p><b>${esc(e.nome)}</b> — ${esc(e.plataforma)}<br><span style="color:#94a3b8">${note}</span></p><a class="openbtn" target="_blank" rel="noopener" href="${openUrl(e)}">${label}</a></div>`;
 }
 function agendaRows(screenIdx){
-  const d=nowBRT(),slot=slotOf(d);
-  const day=AGENDA&&AGENDA.days?(AGENDA.days[todayKey(d)]||AGENDA.days[DAYS[d.getDay()]]):null;
+  const d=nowBRT(),slot=slotOf(d),hoje=todayKey(d);
   return CFG.slotHours.map(h=>{
     const key=String(h).padStart(2,"0")+":00";
-    const e=day&&day[key]?day[key][screenIdx]:null;
+    const e=entryAt(screenIdx,hoje,h,DAYS[d.getDay()]);
     const st=h===slot?"Em andamento":(h< (slot===null?99:slot)?"Realizada":"Agendada");
     const cls=h===slot?"now":(st==="Realizada"?"done":"");
-    return `<tr class="${cls}"><td>${key}</td><td class="p-${e?e.plataforma:""}">${e?e.plataforma:"—"}</td><td>${e?e.nome:"vaga aberta"}</td><td>${st}</td></tr>`;
+    const nome=e?esc(e.nome)+(e.reservaId?" 📌":""):"vaga aberta";
+    return `<tr class="${cls}"><td>${key}</td><td class="p-${e?esc(e.plataforma):""}">${e?esc(e.plataforma):"—"}</td><td>${nome}<br>${vagaButtonHtml(screenIdx,h)}</td><td>${st}</td></tr>`;
   }).join("");
 }
 function render(){
@@ -581,13 +765,13 @@ function render(){
   [0,1].forEach(i=>autoOpenTikTok(entryFor(i),i));
   $("#screens").innerHTML=[0,1].map(i=>{
     const e=entryFor(i);
-    return `<section class="screen ${i?"s2":""}"><h2>TELA ${i+1}${e?" — "+e.plataforma.toUpperCase()+" · "+e.nome:""}</h2>
+    return `<section class="screen ${i?"s2":""}"><h2>TELA ${i+1}${e?" — "+esc(e.plataforma.toUpperCase())+" · "+esc(e.nome):""}</h2>
       <div class="player">${playerHtml(e,i)}</div>
       <div class="meta">${slot===null?"Fora do horário de rodízio agora.":"Horário atual: "+String(slot).padStart(2,"0")+":00"}${next?" · próxima troca às "+String(next).padStart(2,"0")+":00":""} · ${audioOn?"com áudio":"sem áudio"}</div>
       ${hideAgenda?"":`<table><tr><th>Horário</th><th>Plataforma</th><th>Canal</th><th>Status</th></tr>${agendaRows(i)}</table>`}
     </section>`;
   }).join("");
-  currentKey=todayKey(d)+"|"+slot+"|"+audioOn+"|"+JSON.stringify([entryFor(0),entryFor(1)]);
+  currentKey=todayKey(d)+"|"+slot+"|"+audioOn+"|"+JSON.stringify([entryFor(0),entryFor(1),RESERVAS.map(r=>r.id)]);
 }
 async function loadAgenda(){
   if(!demo)AGENDA=await (await fetch("agenda.json?v="+Date.now())).json();
@@ -597,6 +781,7 @@ async function load(){ // botão Atualizar lista (já logado)
   document.title=CFG.appName; $("#appName").textContent="🌑 "+CFG.appName.toUpperCase(); $("#owner").textContent=CFG.owner;
   checkUpdate(CFG.appVersion);
   await loadAgenda();
+  await loadReservas();
   render();
   pointsTick();
 }
@@ -618,8 +803,8 @@ function startIntervals(){
   setInterval(async()=>{ // troca automática de horário + pega edições manuais da agenda
     if(!memberName)return;
     const d=nowBRT(),slot=slotOf(d);
-    if(!demo){try{AGENDA=await (await fetch("agenda.json?v="+Date.now())).json()}catch(e){}}
-    const key=todayKey(d)+"|"+slot+"|"+audioOn+"|"+JSON.stringify([entryFor(0),entryFor(1)]);
+    if(!demo){try{AGENDA=await (await fetch("agenda.json?v="+Date.now())).json()}catch(e){} await loadReservas()}
+    const key=todayKey(d)+"|"+slot+"|"+audioOn+"|"+JSON.stringify([entryFor(0),entryFor(1),RESERVAS.map(r=>r.id)]);
     $("#clock").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
     if(key!==currentKey)render();
   },30000);
@@ -643,13 +828,15 @@ $("#btnDemo").onclick=()=>{
             {nome:"exemplo_twitch",plataforma:"twitch",canal:"exemplo_twitch"},
             {nome:"moreiragamerr",plataforma:"tiktok",canal:"moreiragamerr"}];
   days[day]={};CFG.slotHours.forEach((h,i)=>{days[day][String(h).padStart(2,"0")+":00"]=[ex[i%4],ex[(i+2)%4]]});
-  AGENDA={days};render();renderPoints();
+  AGENDA={days};$("#vagaStatus").style.display="none";render();renderPoints();
 };
 $("#btnLogin").onclick=doLogin;
 $("#loginPass").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
 $("#loginUser").addEventListener("keydown",e=>{if(e.key==="Enter")$("#loginPass").focus()});
 $("#btnLogout").onclick=doLogout;
 $("#btnRedoPlatforms").onclick=redoPlatforms;
+$("#btnSaveProfile").onclick=saveProfile;
+$("#profilePlatform").onchange=e=>{$("#profileChannelId").style.display=e.target.value==="youtube"?"":"none"};
 init();
 </script>
 </body>

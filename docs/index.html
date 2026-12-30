@@ -21,7 +21,7 @@
 <h1 id="title">🌑 Inscrição — Equipe Eclipse</h1>
 <a class="appbtn" href="https://github.com/eueumoreira/equipe-eclipse/releases/download/latest/EquipeEclipse.exe">💻 Baixar o programa pra PC</a>
 <p class="hint">Preencha seus dados e marque os dias/horários (blocos de 2h, horário de Brasília) em que você faz live. O rodízio cobre <b>24 horas, incluindo a madrugada</b> (00h, 02h, 04h e 06h). A agenda da semana é gerada automaticamente todo domingo às 18h.</p>
-<div class="rule">🏆 <b>Regra da pontuação:</b> no app, você ganha <b>1 ponto por minuto</b> com o programa aberto apoiando a live de outro membro. Pra <b>pegar live na semana seguinte</b>, precisa atingir a meta de <b>500 pontos na semana</b> (mais ou menos 8h20 de lurk). A semana de pontos vai de domingo 18h a domingo 18h: antes do corte, clique em <b>“Enviar minha pontuação”</b> no app. Quem é <b>novo entra na primeira semana</b> pra conseguir pontuar — da segunda em diante, vale a meta pra todo mundo.</div>
+<div class="rule">🏆 <b>Regra da pontuação:</b> no app, você ganha <b>1 ponto por minuto</b> com o programa aberto apoiando a live de outro membro. Pra <b>pegar live na semana seguinte</b>, precisa atingir a meta de <b>500 pontos na semana</b> (mais ou menos 8h20 de lurk). A semana de pontos vai de domingo 18h a domingo 18h: antes do corte, clique em <b>“Enviar minha pontuação”</b> no app. Quem é <b>novo entra na primeira semana</b> pra conseguir pontuar — da segunda em diante, vale a meta pra todo mundo. E horário que ficar <b>vago</b> na agenda pode ser pego direto no app, sem mandar mensagem: quem já bateu os 500 pontos (na semana passada ou nesta) clica em <b>“Pegar esta vaga”</b> e a live entra na tela na hora.</div>
 <label>Nome de usuário (login) *</label><input id="nome" placeholder="ex.: moreiragamerr" autocomplete="username">
 <p class="hint">É o nome que você vai usar pra entrar no aplicativo e que aparece no rodízio. Use só letras, números, ponto, hífen ou underline (3 a 24 caracteres), sem espaços.</p>
 <label>Crie sua senha *</label><input id="senha" type="password" placeholder="mínimo de 8 caracteres" autocomplete="new-password">
@@ -60,6 +60,18 @@ function normUsuario(v){return String(v||"").trim().toLowerCase()}
 function usuarioValido(u){return /^[a-z0-9._-]{3,24}$/.test(u)}
 function emailSintetico(u){return u+"@membros.equipeeclipse.app"}
 function supabaseConfigurado(){return !!(CFG&&String(CFG.supabaseUrl||"").trim()&&String(CFG.supabaseAnonKey||"").trim())}
+async function salvarPerfil(conta,usuario,plataforma,canal,channelId){
+  // Grava plataforma/canal no perfil da conta recém-criada, pra pessoa
+  // já poder pegar horário vago no app sem preencher de novo. Se falhar
+  // (ou a conta ainda não tiver sessão), o app pede pra completar lá —
+  // nunca trava a inscrição por causa disso.
+  if(!conta||!conta.access_token||!conta.user||!conta.user.id)return;
+  try{
+    await fetch(String(CFG.supabaseUrl).replace(/\/$/,"")+"/rest/v1/perfis?on_conflict=id",{method:"POST",
+      headers:{"apikey":CFG.supabaseAnonKey,"Authorization":"Bearer "+conta.access_token,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify({id:conta.user.id,username:usuario,plataforma,canal,channel_id:channelId||null})});
+  }catch(e){}
+}
 async function criarConta(usuario,senha,nome,plataforma,canal){
   let r;
   try{
@@ -117,7 +129,8 @@ $("#btnGen").onclick=async()=>{
   if(contaCriadaPara!==nome){
     btn.disabled=true; btn.textContent="Criando sua conta…";
     try{
-      await criarConta(nome,senha,nome,plataforma,canal);
+      const conta=await criarConta(nome,senha,nome,plataforma,canal);
+      await salvarPerfil(conta,nome,plataforma,canal,plataforma==="youtube"?$("#channelId").value.trim():"");
       contaCriadaPara=nome;
       $("#senha").value=""; $("#senha2").value="";
     }catch(e){
