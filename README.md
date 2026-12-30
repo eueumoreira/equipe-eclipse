@@ -13,7 +13,7 @@ lives da **Kick, Twitch, YouTube e TikTok** conforme a agenda da semana.
 |---|---|---|
 | Site (só formulário) | `docs/index.html` | Página inicial: formulário de inscrição com criação de conta (nome de usuário + senha) + botão pra baixar o programa pra PC |
 | App (só no PC) | `docs/app.html` | Tela de login (nome de usuário + senha) e, depois de logar, 2 telas, opções Atualizar / Áudio / Ocultar agendas / Encerrar, agenda do dia embaixo de cada tela — aberto pelo programa pra PC, não é a página inicial do site |
-| Conta e pontos online | Supabase (grátis) | Login/senha no Supabase Auth; perfil e pontuação sincronizados nas tabelas `perfis`/`pontos` (SQL em `supabase/schema.sql`) |
+| Conta, pontos e vagas online | Supabase (grátis) | Login/senha no Supabase Auth; perfil, pontuação e reservas de horário vago nas tabelas `perfis`/`pontos`/`reservas` (SQL em `supabase/schema.sql`; quem já tinha o projeto roda `supabase/vagas.sql` uma vez) |
 | Membros | `dados/membros.json` | Quem participa e a disponibilidade de cada um |
 | Membros (público) | `docs/membros.json` | Espelho público (nome/plataforma/canal) — regenerado ao registrar inscrição e ao gerar a agenda |
 | Pontos | `dados/pontos.json` | Pontuação semanal registrada pelo organizador a partir dos envios por e-mail |
@@ -199,6 +199,56 @@ organizador basta; validação forte da contagem (servidor conferindo a
 presença minuto a minuto) é o passo de depois, se o grupo crescer.
 **Nunca** coletar senha por e-mail ou repositório público — senha só no
 Supabase Auth, direto do formulário/app pra ele.
+
+## Horário vago: pegar direto no app, sem mandar mensagem
+
+Horário que ficar **vago** na agenda do dia ganha o botão
+**“📌 Pegar esta vaga”** no app (na agenda embaixo de cada tela e na
+tela vazia do horário atual). Quem clica, confirma e a reserva vale
+**na hora**: o nome/canal da pessoa aparece naquele horário pra todo
+mundo em até 30 segundos (o app relê agenda + reservas), e se for o
+horário atual a live entra na tela sozinha — TikTok inclusive, abrindo
+na janela nova como sempre. Quem reservou pode **cancelar** a própria
+reserva no mesmo lugar, liberando o horário. Reserva vale pros
+horários de **hoje** ainda não terminados (o bloco atual pode ser pego
+já começado); horário já realizado não reserva.
+
+**Quem pode pegar** (conferido no banco, na função `reservar_vaga()`,
+não só na tela): quem bateu **500+ pontos na semana de pontos
+anterior** (a que gerou a agenda atual) **ou já bateu 500 nesta
+semana**, e o **organizador** sempre. É um bônus imediato pra quem já
+atingiu a meta — a regra principal continua valendo pra agenda de
+domingo (500 na semana → live na semana seguinte). Quem ainda não tem
+os pontos vê no app quantos tem e quantos faltam. **Novo** na primeira
+semana ainda **não** pega vaga sozinho nesta versão (conta nova é fácil
+de criar toda semana, então “novo” não vira passe livre): pega live
+pela agenda da primeira semana, pontua, e vaga livre libera ao bater
+a meta — ou pede ao organizador, que coloca na mão.
+
+Pra reservar, a conta precisa ter **plataforma/canal no perfil**: o
+formulário já grava isso ao criar a conta, e quem criou conta antes
+vê no app um aviso pra completar uma vez só. Um canal só pode estar
+numa conta. Se duas pessoas clicarem na mesma vaga ao mesmo tempo, só
+a primeira entra (unicidade no banco) e a segunda recebe o aviso de
+que a vaga acabou de ser pega; ninguém pega as duas telas no mesmo
+horário. A reserva **não** muda a agenda de domingo nem a
+disponibilidade da pessoa — vale só pra aquele horário daquele dia.
+
+**Passo único do organizador pra ativar** (quem já tinha o projeto
+Supabase): colar o conteúdo de
+[`supabase/vagas.sql`](supabase/vagas.sql) no **SQL Editor** e clicar
+em **Run**, uma vez só. Instalação nova não precisa: o
+`supabase/schema.sql` já inclui as vagas. Antes de rodar, o app segue
+funcionando normal, só sem o botão reservar de verdade.
+
+**Limites honestos:** a reserva só preenche vaga da agenda **estática**
+— se o organizador editar `docs/agenda.json` e colocar alguém num
+horário que tinha reserva, a agenda estática manda e a reserva fica
+escondida naquele horário. A contagem de pontos continua sendo a do
+aparelho sincronizada pra conta (ver limite na seção de pontuação):
+quem adulterar o próprio total consegue se declarar elegível — pra
+fase de teste com amigos, a conferência do organizador no painel do
+Supabase (Table Editor → `reservas`/`pontos`) basta.
 
 ## Troca manual (alguém não vai fazer live)
 
